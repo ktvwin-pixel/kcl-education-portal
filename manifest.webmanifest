@@ -1,7 +1,7 @@
 {
-  "name": "KOREA CONTENTS LAB 교육포털",
-  "short_name": "KCL 교육포털",
-  "description": "재난방송·위기소통 표준교육, 회원제 자료실, Q&A, 기관 교육 문의를 제공하는 KOREA CONTENTS LAB 웹형 앱입니다.",
+  "name": "KOREA CONTENTS LAB 위기소통 AI",
+  "short_name": "KCL 위기소통AI",
+  "description": "위기소통 AI 구조 설계, 기관별 매뉴얼 작성, 직원 활용교육, Q&A를 제공하는 KOREA CONTENTS LAB 웹형 앱입니다.",
   "start_url": "/kcl-education-portal/",
   "scope": "/kcl-education-portal/",
   "display": "standalone",
