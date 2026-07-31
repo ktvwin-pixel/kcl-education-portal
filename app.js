@@ -187,7 +187,7 @@ const scenarioSelect = document.querySelector("#scenarioSelect");
 function detectQuestionDirection(question) {
   const text = question.replace(/\s/g, "");
   const rules = [
-    { key: "action", words: ["대피", "행동요령", "어떻게해야", "어디로", "안전수칙", "위험지역", "재난문자"] },
+    { key: "action", words: ["대피", "행동요령", "어떻게해야", "어디로", "안내", "주민", "국민", "안전수칙", "위험지역", "재난문자"] },
     { key: "support", words: ["피해신고", "지원", "보상", "복구", "사유재산", "침수피해", "신고방법"] },
     { key: "education", words: ["교육", "훈련", "강의", "과정", "자격증", "안전교육", "AI활용"] },
     { key: "law", words: ["법", "법령", "조항", "근거", "의무", "책임", "기본법", "시행령"] },
