@@ -546,6 +546,17 @@ select {
   color: var(--white);
 }
 
+.qa-cta {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(184, 211, 107, 0.44);
+  border-radius: 8px;
+  color: var(--white) !important;
+  background: rgba(184, 211, 107, 0.14);
+  font-weight: 900;
+  line-height: 1.55;
+}
+
 .official-links {
   display: grid;
   gap: 10px;
