@@ -1,21 +1,21 @@
 const tierData = {
   free: {
     title: "무료회원",
-    summary: "가입 즉시 기초 자료와 공개 교육 안내를 검토할 수 있습니다.",
+    summary: "가입 즉시 위기소통 AI 체계 소개와 공개 체크리스트를 검토할 수 있습니다.",
     items: [
-      "재난소통 기본 체크리스트 미리보기",
-      "교육과정 소개, 공개 강의 목차 열람",
+      "위기소통 AI 체계 진단 체크리스트 미리보기",
+      "기관별 AI 구조 설계 절차 열람",
       "출판 도서와 공개 채널 링크 이용",
       "정회원 전환 신청서 작성 가능"
     ],
-    notice: "내부 교재, 워크북, 기관별 실습자료는 관리자 인증 이후 열립니다."
+    notice: "내부 매뉴얼 양식, AI 답변 구조, 기관별 실습자료는 관리자 인증 이후 열립니다."
   },
   paid: {
     title: "유료회원 전환 신청",
-    summary: "자료 이용 목적과 소속 정보를 제출하면 관리자가 정회원 전환을 검토합니다.",
+    summary: "AI 체계 구축 목적과 소속 정보를 제출하면 관리자가 정회원 전환을 검토합니다.",
     items: [
-      "소속·직무·교육 목적 제출",
-      "자료 이용 범위 및 기관 교육 필요성 확인",
+      "소속·직무·AI 체계 구축 목적 제출",
+      "매뉴얼 자료 이용 범위 및 기관 적용 필요성 확인",
       "결제 또는 기관 협약 정보 확인",
       "관리자 검토 후 정회원 인증 대기"
     ],
@@ -23,14 +23,14 @@ const tierData = {
   },
   certified: {
     title: "정회원",
-    summary: "관리자 인증을 마치면 내부 자료실과 재난소통 Q&A 도구를 이용할 수 있습니다.",
+    summary: "관리자 인증을 마치면 내부 자료실과 위기소통 AI Q&A 도구를 이용할 수 있습니다.",
     items: [
-      "표준교재, 강사용 지도서, 실습 워크북 이용",
-      "브리핑문 작성 폼과 압박질문 대응 문구 제공",
-      "재난소통 질문에 대한 답변 가이드 이용",
-      "기관별 교육자료와 수료·인증 관리 연계"
+      "AI 구조 설계안, 매뉴얼 양식, 실습 워크북 이용",
+      "브리핑문·공지문·민원답변 생성 기준 제공",
+      "위기소통 질문에 대한 답변 가이드 이용",
+      "기관별 매뉴얼 활용교육과 운영 고도화 연계"
     ],
-    notice: "정회원 자료는 교육 목적에 맞춰 내부 이용 기준을 준수해야 합니다."
+    notice: "정회원 자료는 기관 업무 개선 목적에 맞춰 내부 이용 기준을 준수해야 합니다."
   }
 };
 
@@ -262,7 +262,7 @@ function buildGmailUrl(subject, body) {
 }
 
 function updateInstitutionFields() {
-  institutionFields.hidden = joinType.value !== "기관 교육 문의";
+  institutionFields.hidden = joinType.value !== "기관 AI 체계 구축 문의";
 }
 
 joinType.addEventListener("change", updateInstitutionFields);
@@ -281,7 +281,7 @@ joinForm.addEventListener("submit", (event) => {
     return;
   }
 
-  if (requestType === "기관 교육 문의") {
+  if (requestType === "기관 AI 체계 구축 문의") {
     const courseType = document.querySelector("#courseType").value;
     const contactEmail = document.querySelector("#contactEmail").value.trim();
     const contactPhone = document.querySelector("#contactPhone").value.trim();
@@ -293,13 +293,13 @@ joinForm.addEventListener("submit", (event) => {
       return;
     }
 
-    const subject = `[KCL 기관교육 문의] ${courseType} - ${organization}`;
+    const subject = `[KCL 위기소통 AI 구축 문의] ${courseType} - ${organization}`;
     const body = [
-      "KOREA CONTENTS LAB 기관 교육 문의",
+      "KOREA CONTENTS LAB 위기소통 AI 체계 구축 문의",
       "",
       "[관리자 검색용 접수 정보]",
-      `접수구분: 기관 교육 문의`,
-      `교육과정: ${courseType}`,
+      `접수구분: 기관 AI 체계 구축 문의`,
+      `요청서비스: ${courseType}`,
       `희망기간: ${preferredPeriod || "(입력 없음)"}`,
       `지역: ${region || "(입력 없음)"}`,
       `기관명: ${organization}`,
@@ -311,7 +311,7 @@ joinForm.addEventListener("submit", (event) => {
       message || "(입력 없음)",
       "",
       "관리자 활용 안내:",
-      "Gmail에서 교육과정, 희망기간, 지역, 기관명, 담당자 연락처 항목으로 검색할 수 있습니다.",
+      "Gmail에서 요청서비스, 희망기간, 지역, 기관명, 담당자 연락처 항목으로 검색할 수 있습니다.",
       "엑셀 정리가 필요한 경우 위 항목을 행 단위로 복사해 관리대장에 붙여넣어 활용합니다.",
       "",
       `신청 페이지: ${window.location.href}`,
@@ -466,7 +466,7 @@ function parseAdminMail() {
   }
 
   fillAdminDate();
-  adminInputs.course.value = fieldFromMail(text, "교육과정") || adminInputs.course.value;
+  adminInputs.course.value = fieldFromMail(text, "요청서비스") || fieldFromMail(text, "교육과정") || adminInputs.course.value;
   adminInputs.period.value = fieldFromMail(text, "희망기간");
   adminInputs.region.value = fieldFromMail(text, "지역");
   adminInputs.organization.value = fieldFromMail(text, "기관명");
@@ -573,7 +573,7 @@ function downloadAdminCsv() {
     return;
   }
 
-  const headers = ["접수일", "교육과정", "희망기간", "지역", "기관명", "담당자명", "담당자 이메일", "담당자 연락처", "신청 내용"];
+  const headers = ["접수일", "요청 서비스", "희망기간", "지역", "기관명", "담당자명", "담당자 이메일", "담당자 연락처", "신청 내용"];
   const rows = records.map((record) => [
     record.receivedDate,
     record.course,
@@ -589,7 +589,7 @@ function downloadAdminCsv() {
   const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `KCL_기관교육_신청대장_${todayText()}.csv`;
+  link.download = `KCL_위기소통AI_신청대장_${todayText()}.csv`;
   link.click();
   URL.revokeObjectURL(link.href);
 }
