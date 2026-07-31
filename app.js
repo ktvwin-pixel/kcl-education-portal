@@ -207,6 +207,87 @@ function sourceLinksFor(guide) {
     .filter(Boolean);
 }
 
+function detectHazard(question) {
+  const text = question.replace(/\s/g, "");
+  const profiles = [
+    {
+      name: "화재",
+      words: ["화재", "불", "연기", "소방", "대피방송"],
+      risk: "연기 흡입과 2차 사고 위험이 있으므로 현장 접근 통제가 우선입니다.",
+      action: "주민은 연기 반대 방향으로 이동하고, 엘리베이터 사용을 피하며, 119와 지자체 안내를 확인해야 합니다.",
+      message: "화재 원인은 조사 전 단정하지 않고, 인명 구조와 확산 차단 상황을 먼저 안내합니다."
+    },
+    {
+      name: "침수·호우",
+      words: ["침수", "호우", "폭우", "하천", "빗물", "지하차도", "홍수"],
+      risk: "저지대, 지하공간, 하천 주변은 짧은 시간에도 고립될 수 있어 접근 차단이 필요합니다.",
+      action: "차량은 침수 구간에 진입하지 말고, 지하공간 이용자는 즉시 지상으로 이동하며, 피해신고는 관할 지자체와 국민안전24 안내를 따릅니다.",
+      message: "수위, 통제 구간, 대피 장소, 피해신고 절차를 반복 안내합니다."
+    },
+    {
+      name: "태풍·강풍",
+      words: ["태풍", "강풍", "풍랑", "해일", "간판", "낙하물"],
+      risk: "강풍에 따른 낙하물, 정전, 해안가 월파 위험이 커 외부 이동 자제가 필요합니다.",
+      action: "창문과 외부 시설물을 고정하고, 해안가·하천변 접근을 피하며, 기상특보와 지자체 안내를 확인해야 합니다.",
+      message: "통제 구역, 대피 권고, 시설물 피해 접수 방법을 명확히 안내합니다."
+    },
+    {
+      name: "지진",
+      words: ["지진", "여진", "흔들림", "붕괴"],
+      risk: "여진과 구조물 손상 가능성이 있어 안전 확인 전 건물 재진입을 피해야 합니다.",
+      action: "흔들림이 멈춘 뒤 머리를 보호하며 넓은 공간으로 이동하고, 가스·전기 차단 여부와 공식 안내를 확인합니다.",
+      message: "규모, 피해 확인, 대피 장소, 재진입 금지 기준을 분리해 안내합니다."
+    },
+    {
+      name: "폭염",
+      words: ["폭염", "더위", "온열", "열사병", "무더위"],
+      risk: "고령자, 야외근로자, 만성질환자는 온열질환 위험이 높아 선제 안내가 필요합니다.",
+      action: "낮 시간 야외활동을 줄이고 물을 자주 마시며, 무더위쉼터와 취약계층 안부 확인을 안내합니다.",
+      message: "취약계층 보호, 작업 중지 권고, 쉼터 위치와 응급 증상 신고 기준을 안내합니다."
+    },
+    {
+      name: "군중밀집",
+      words: ["군중", "압사", "인파", "축제", "행사장", "밀집"],
+      risk: "병목 구간과 출입구 주변에서 밀림 사고가 발생할 수 있어 이동 동선 분산이 중요합니다.",
+      action: "현장 안내요원의 지시에 따르고, 밀집 구간 진입을 피하며, 이상 징후가 있으면 즉시 112·119에 신고합니다.",
+      message: "출입 통제, 우회 동선, 응급조치, 확인되지 않은 피해 규모는 구분해 안내합니다."
+    },
+    {
+      name: "허위정보·소문",
+      words: ["루머", "허위", "가짜뉴스", "소문", "SNS", "카톡"],
+      risk: "확인되지 않은 정보가 대피와 신고 판단을 흔들 수 있어 공식 출처 고정이 필요합니다.",
+      action: "출처가 불분명한 내용을 공유하지 말고, 국민안전24와 관계기관 공식 발표만 확인하도록 안내합니다.",
+      message: "허위 내용을 반복 인용하지 않고, 확인된 사실과 다음 업데이트 시각을 제시합니다."
+    }
+  ];
+
+  return profiles.find((profile) => profile.words.some((word) => text.includes(word))) || {
+    name: "재난·위기 상황",
+    risk: "확인되지 않은 정보와 현장 혼선이 발생할 수 있어 공식 확인 절차가 필요합니다.",
+    action: "국민은 관계기관의 공식 안내를 확인하고, 위험지역 접근을 피하며, 긴급 위험은 112·119에 신고해야 합니다.",
+    message: "확인된 사실, 현재 조치, 국민 행동정보, 다음 안내 시각을 분리해 안내합니다."
+  };
+}
+
+function buildSituationAnswer(question, selected) {
+  const hazard = detectHazard(question);
+  const prefix = question
+    ? `${hazard.name} 상황으로 보고 기본 답변을 구성합니다.`
+    : "구체 질문이 없으므로 일반 재난·위기 상황 기준으로 답변을 구성합니다.";
+  const focus = {
+    briefing: "브리핑에서는 원인보다 인명 보호, 현장 통제, 다음 안내 시각을 먼저 말해야 합니다.",
+    action: "국민행동요령은 지금 할 일, 피해야 할 일, 확인할 공식 채널 순서로 안내해야 합니다.",
+    rumor: "허위정보 대응은 잘못된 내용을 길게 반복하지 않고 확인된 사실과 공식 채널을 고정해야 합니다.",
+    victim: "피해자 보호에서는 신원과 사생활을 공개하지 않고 지원 절차와 확인 가능한 범위만 안내해야 합니다.",
+    support: "피해신고·지원은 긴급신고와 행정 접수 절차를 분리하고 필요한 증빙 정보를 안내해야 합니다.",
+    education: "직원 활용교육은 기관의 실제 질문, 승인 절차, AI 답변 검증 기준을 함께 다뤄야 합니다.",
+    law: "법령·근거 답변은 재난 및 안전관리 기본법을 기본 축으로 삼고 최신 조문 확인을 전제로 해야 합니다.",
+    interview: "인터뷰 답변은 한 문장 핵심 메시지와 국민 행동정보를 짧게 제시해야 합니다."
+  }[selected];
+
+  return `${prefix} ${hazard.risk} ${hazard.action} ${hazard.message} ${focus}`;
+}
+
 function renderAnswer() {
   const question = questionInput.value.trim();
   const selected = scenarioSelect.value === "auto" ? detectQuestionDirection(question) : scenarioSelect.value;
@@ -219,6 +300,7 @@ function renderAnswer() {
   answerOutput.innerHTML = `
     ${questionLine}
     <p><strong>판단한 답변 방향:</strong> ${guide.title}</p>
+    <p><strong>상황 맞춤 기본 답변:</strong><br>${escapeHtml(buildSituationAnswer(question, selected))}</p>
     <p><strong>가장 기본 답변:</strong><br>${guide.basic}</p>
     <p><strong>${guide.title}</strong></p>
     <ol>${guide.lines.map((line) => `<li>${line}</li>`).join("")}</ol>
