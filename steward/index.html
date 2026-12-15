@@ -442,6 +442,8 @@ main{padding:20px 0 40px}
 .basis {margin: 14px 0 0 !important; padding-top: 10px; border-top: 1px dashed var(--line); font-size: .8rem !important; line-height: 1.5 !important; color: var(--mut);}
 .std {margin: 0; padding-left: 1.1em; display: grid; gap: 8px; font-size: .92rem;}
 .std a {color: var(--sun-ink); font-weight: 700; white-space: nowrap;}
+.rv {margin: 12px 0 0; padding: 16px 18px; background: var(--soft); border-radius: 12px; font-family: var(--serif); font-size: clamp(1.15rem, 2.6vw, 1.4rem); line-height: 1.8;}
+.rv cite {display: block; margin-top: 8px; font-family: inherit; font-style: normal; font-weight: 700; font-size: .92rem; color: var(--sun-ink);}
 .sgo {display: flex; align-items: center; gap: 10px;}
 .stime {font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--sun-ink);}
 .go.on {background: var(--sun); border-color: var(--sun); color: #1a0d05;}
@@ -685,7 +687,7 @@ function renderToday(){
   const head=i=>`<div class="kcl-step-head">${STEP_PHOTOS[i]}<div class="sh"><h2><span class="n">${i+1}</span>${STEPS[i].n}<span class="min">권장 ${m(i)}분</span></h2><div class="sgo"><span class="stime" data-st="${i}"></span><button class="go" data-go="${i}">이 단계 타이머</button></div></div></div>`;
   const yt='https://www.youtube.com/results?search_query='+encodeURIComponent('새찬송가 '+d.hy[0]+'장 '+d.hy[1]);
   $('steps').innerHTML=[
-   `<article class="step" id="st0">${head(0)}<p>위의 말씀을 천천히 세 번 소리 내어 읽습니다. 성경은 신앙과 행위의 유일하고 정확한 법칙입니다. 마음에 걸리는 단어 하나에 밑줄을 그어 보세요.</p></article>`,
+   `<article class="step" id="st0">${head(0)}<blockquote class="rv">${d.text}<cite>${d.ref} (개역개정)</cite></blockquote><p>오늘의 말씀을 천천히 세 번 소리 내어 읽습니다. 성경은 신앙과 행위의 유일하고 정확한 법칙입니다. 마음에 걸리는 단어 하나를 붙들어 보세요.</p></article>`,
    `<article class="step" id="st1">${head(1)}<h3>말씀의 바른 이해</h3><p style="margin-top:0">${d.med}</p><h3>진실한 회개 기도</h3><div class="pray">${d.rep}</div></article>`,
    `<article class="step" id="st2">${head(2)}<p>사람의 제일 되는 목적은 하나님을 영화롭게 하고 영원토록 그를 즐거워하는 것입니다. 구원의 은혜와 일상의 공급하심에 감사합시다.</p><ol class="thx">${d.thx.map(t=>`<li>${t}</li>`).join('')}</ol><div class="hymn"><div><span class="lbl">오늘의 추천 찬양 · 새찬송가 ${d.hy[0]}장</span><b>${d.hy[1]}</b></div><a class="btn" href="${yt}" target="_blank" rel="noopener">찬양 영상 찾기</a></div></article>`,
    `<article class="step" id="st3">${head(3)}<div class="two"><div><h3>언약의 가정을 위한 기도</h3><p>${d.fam}</p></div><div><h3>주님이 맡기신 사업장을 위한 기도</h3><p>${d.biz}</p></div></div>${indBlock(d)}</article>`,
