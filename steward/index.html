@@ -581,7 +581,7 @@ function renderToday(){
    `<article class="step" id="st1">${head(1)}<h3>말씀의 바른 이해</h3><p style="margin-top:0">${d.med}</p><h3>진실한 회개 기도</h3><div class="pray">${d.rep}</div></article>`,
    `<article class="step" id="st2">${head(2)}<p>사람의 제일 되는 목적은 하나님을 영화롭게 하고 영원토록 그를 즐거워하는 것입니다. 구원의 은혜와 일상의 공급하심에 감사합시다.</p><ol class="thx">${d.thx.map(t=>`<li>${t}</li>`).join('')}</ol><div class="hymn"><div><span class="lbl">오늘의 추천 찬양 · 새찬송가 ${d.hy[0]}장</span><b>${d.hy[1]}</b></div><a class="btn" href="${yt}" target="_blank" rel="noopener">찬양 영상 찾기</a></div></article>`,
    `<article class="step" id="st3">${head(3)}<div class="two"><div><h3>언약의 가정을 위한 기도</h3><p>${d.fam}</p></div><div><h3>주님이 맡기신 사업장을 위한 기도</h3><p>${d.biz}</p></div></div></article>`,
-   `<article class="step" id="st4">${head(4)}<p>거듭난 성도 안에 내주하시는 성령님의 도우심으로 옛 성품을 벗고 그리스도를 닮아 갑니다.</p><div class="pray">${d.spi}</div></article>`,
+   `<article class="step" id="st4">${head(4)}<p>거듭난 성도 안에 거하시는 성령님의 도우심으로 옛 성품을 벗고 그리스도를 닮아 갑니다.</p><div class="pray">${d.spi}</div></article>`,
    `<article class="step love" id="st5">${head(5)}<span class="lbl">일일 1 이웃·지역 사랑 실천</span><h3>${d.at}</h3><p style="margin-top:0">${d.ad}</p><p class="lbl" style="margin-top:10px">실천 다짐과 결과는 아래 기록란에 남겨 두세요.</p></article>`
   ].join('');
   $('sumTx').textContent='"'+d.sum+'"';
