@@ -205,6 +205,39 @@ main{padding:20px 0 40px}
     .chk input:checked+span{color:var(--mut);text-decoration:line-through}
     .sum{font-family:var(--serif);font-size:1.08rem;margin:6px 0 0}
     </style>
+    <style>
+    .inter h2{margin:0}
+    .inter .sub{margin:6px 0 0;color:var(--mut);font-size:.92rem}
+    .ilist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+    .ist{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+    .ist.cur{border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 25%,transparent)}
+    .ist.dn{background:var(--soft)}
+    .ist .ih{display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:44px}
+    .ist .ih input{width:24px;height:24px;margin-top:2px;accent-color:var(--ok);flex:none}
+    .ist .ih b{display:block;font-size:1.02rem;line-height:1.4}
+    .ist.dn .ih b{color:var(--mut);text-decoration:line-through}
+    .ist .ih small{color:var(--mut);font-weight:600}
+    .ist .ib{margin:10px 0 0 36px;display:grid;gap:10px}
+    .ist .ib p{margin:0}
+    .ist .ib .pray{margin:0}
+    .ist .ib textarea{min-height:96px}
+    .ist .ib blockquote{margin:0;font-family:var(--serif);font-size:1.06rem;line-height:1.7}
+    .ist .ib cite{display:block;margin-top:4px;font-style:normal;font-weight:700;font-size:.9rem;color:var(--sun-ink)}
+    .ist .ib .btn{justify-self:start}
+    .ist:not(.cur):not(.open) .ib{display:none}
+    .idone{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:var(--soft);font-weight:700}
+    @media(max-width:420px){.ist .ib{margin-left:0}}
+    </style>
+    <section class="card inter hide" id="inter" aria-label="이웃을 위한 중보 기도">
+      <span class="lbl">심화 30분 과정 · 약 15분</span>
+      <h2>이웃을 위한 중보 기도</h2>
+      <p class="sub">한 단계씩 마음을 담아 기도한 뒤 체크하며 스스로 진행하세요. 적은 내용은 날짜별로 저장됩니다.</p>
+      <div class="prog"><i id="iBar"></i></div>
+      <span class="lbl" id="iTx">0 / 7 완료</span>
+      <ol class="ilist" id="iList"></ol>
+      <p class="idone hide" id="iDone">오늘의 중보 기도 7단계를 모두 마쳤습니다. 기도하신 이웃을 하루 중에도 기억해 주세요.</p>
+    </section>
+
     <section class="card" id="ckCard">
       <span class="lbl">오늘의 한 줄 다짐</span>
       <p class="sum" id="sumTx"></p>
@@ -329,7 +362,7 @@ main{padding:20px 0 40px}
       <div class="row"><label for="sName">부를 이름 (선택)</label><input class="inp" id="sName" maxlength="20" placeholder="예: 김청지기"><small>나눔 문구와 화면 인사말에만 쓰입니다.</small></div>
       <div class="row"><label for="sStart">여정 시작일</label><input class="inp" type="date" id="sStart"><small>이 날이 1일차가 되며, 30일 단위로 다시 시작합니다.</small></div>
       <div class="row"><label for="sInd">내 업종 (사업장 기도에 반영)</label><select class="inp" id="sInd"></select><small>한국표준산업분류(11차) 대분류 기준입니다. 직장인은 다니는 회사의 업종을 고르세요.</small></div>
-      <div class="row"><span class="lb">기본 루틴 시간</span><div class="opt" id="sMode"><button data-v="0">15분 (1달 집중)</button><button data-v="1">30분 (심화)</button></div></div>
+      <div class="row"><span class="lb">기본 루틴 시간</span><div class="opt" id="sMode"><button data-v="0">15분 (1달 집중)</button><button data-v="1">30분 (심화 · 중보 기도 포함)</button></div></div>
       <div class="row"><span class="lb">글자 크기</span><div class="opt" id="sFz"><button data-v="1">보통</button><button data-v="1.12">크게</button><button data-v="1.25">아주 크게</button></div></div>
     </div>
     <div class="card set">
@@ -489,8 +522,10 @@ main{padding:20px 0 40px}
 {
 /* ---------- 콘텐츠 ---------- */
 const STEPS=[
- {n:'말씀 봉독',m:[3,6]},{n:'묵상과 회개',m:[3,6]},{n:'감사와 찬양',m:[2,4]},
- {n:'가정·사업장 기도',m:[3,6]},{n:'성령 충만 기도',m:[2,4]},{n:'이웃 사랑 다짐',m:[2,4]}];
+ {n:'말씀 봉독',m:[3,3]},{n:'묵상과 회개',m:[3,3]},{n:'감사와 찬양',m:[2,2]},
+ {n:'가정·사업장 기도',m:[3,3]},{n:'성령 충만 기도',m:[2,2]},{n:'이웃 사랑 다짐',m:[2,2]}];
+const INTER=[{"t": "하나님의 능력 앞에 회개하기", "m": 2, "g": "전능하신 하나님 앞에 서서, 이웃을 위해 기도하기 전에 먼저 내 안의 죄와 교만을 정직하게 고백합니다.", "ex": "주님, 이웃을 위해 기도할 자격이 없는 저를 긍휼히 여기시고 정결하게 하옵소서."}, {"t": "하나님을 찬양하기", "m": 2, "g": "기도에 응답하시는 분은 오직 하나님이심을 고백하며, 그분의 선하심과 신실하심을 찬양합니다.", "ex": "우리의 필요를 아시고 선하게 일하시는 하나님을 찬양합니다."}, {"t": "모든 상상 내려놓기", "m": 1, "g": "내 추측과 판단, 결과에 대한 상상과 걱정을 내려놓고, 마음을 고요히 하여 주님께만 집중합니다.", "ex": "제 생각과 판단을 내려놓습니다. 오직 주님의 뜻을 구합니다."}, {"t": "중보 대상자를 위해 집중하기", "m": 2, "g": "오늘 기도할 이웃의 이름을 적고, 그의 형편과 필요를 구체적으로 주님 앞에 올려드립니다.", "in": "who", "ph": "예: 홍길동 집사님 — 사업 회복과 건강"}, {"t": "떠오르는 모든 것을 기억하기", "m": 2, "g": "기도하는 동안 마음에 떠오르는 말씀과 생각, 이웃의 필요를 짧게 적어 둡니다. 떠오른 생각은 반드시 성경 말씀에 비추어 분별합니다.", "in": "notes", "ph": "기도 중 떠오른 말씀, 생각, 이웃의 필요를 적어 보세요."}, {"t": "말씀과 함께 기도하기", "m": 4, "g": "아래 말씀을 붙들고, 그 약속을 중보 대상자의 삶에 적용하며 기도합니다.", "vs": 1}, {"t": "중보 기도 내용 기록하기", "m": 2, "g": "오늘 드린 중보 기도의 내용을 기록해 두세요. 이후 응답하신 일도 덧붙이면 기도의 증거가 됩니다.", "in": "pray", "ph": "오늘 드린 중보 기도 내용과 이후의 응답을 기록하세요."}];
+const IV=[["디모데전서 2장 1절", "그러므로 내가 첫째로 권하노니 모든 사람을 위하여 간구와 기도와 도고와 감사를 하되"], ["야고보서 5장 16절", "그러므로 너희 죄를 서로 고백하며 병이 낫기를 위하여 서로 기도하라 의인의 간구는 역사하는 힘이 큼이니라"], ["갈라디아서 6장 2절", "너희가 짐을 서로 지라 그리하여 그리스도의 법을 성취하라"], ["에베소서 6장 18절", "모든 기도와 간구를 하되 항상 성령 안에서 기도하고 이를 위하여 깨어 구하기를 항상 힘쓰며 여러 성도를 위하여 구하라"], ["사무엘상 12장 23절", "나는 너희를 위하여 기도하기를 쉬는 죄를 여호와 앞에 결단코 범하지 아니하고 선하고 의로운 길을 너희에게 가르칠 것인즉"], ["요한일서 5장 14절", "그를 향하여 우리가 가진 바 담대함이 이것이니 그의 뜻대로 무엇을 구하면 들으심이라"]];
 const CHECKS=['말씀을 소리 내어 세 번 봉독하기','말씀 묵상과 진실한 회개 기도','은혜와 공급하심에 감사·찬양하기','언약의 가정과 사업장을 위한 기도','성령 충만과 성화를 구하는 기도','오늘의 이웃 사랑 실천 다짐하기','하루 중 이웃 사랑 실천 완료하기'];
 // [본문 장절, 본문, 주제, 묵상, 회개 기도, 실천 제목, 실천 설명, 한 줄 다짐]
 const DAYS=[
@@ -554,7 +589,7 @@ try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.set){S.set={..
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const blank=day=>({k:'',day,checks:Array(7).fill(false),done:Array(6).fill(false),memo:'',act:'',mins:0,ts:0});
 const rec=(date,day)=>{if(!S.recs[date]){S.recs[date]=blank(day);S.recs[date].k=date}return S.recs[date]};
-const active=r=>r&&(r.checks.some(Boolean)||r.done.some(Boolean)||r.memo||r.act);
+const active=r=>r&&(r.checks.some(Boolean)||r.done.some(Boolean)||r.memo||r.act||(r.inter&&(r.inter.c.some(Boolean)||r.inter.pray||r.inter.who)));
 
 /* ---------- 클라우드 동기화 (claude.ai 로그인 시) ---------- */
 let DB=null,BASE=null;const pend={};
@@ -635,7 +670,7 @@ function renderToday(){
   $('ckList').innerHTML=CHECKS.map((c,i)=>`<li><label><input type="checkbox" data-ck="${i}" ${r.checks[i]?'checked':''}><span>${c}</span></label></li>`).join('');
   if(document.activeElement!==$('memo'))$('memo').value=r.memo;
   if(document.activeElement!==$('act'))$('act').value=r.act;
-  renderChecks();markSteps();
+  renderChecks();markSteps();renderInter();
 }
 function renderChecks(){const r=todayRec(),c=r.checks.filter(Boolean).length;$('ckBar').style.width=(c/7*100)+'%';$('ckTx').textContent=c+' / 7 완료 ('+Math.round(c/7*100)+'%)'}
 function markSteps(){const r=todayRec();for(let i=0;i<6;i++){const el=$('st'+i);if(el){el.classList.toggle('act',i===T.step&&(T.run||T.rem<secs(i)));el.classList.toggle('dn',r.done[i])}}}
@@ -668,6 +703,7 @@ function stepDone(){
     if(S.set.auto){T.end=Date.now()+T.rem*1000}else{T.run=false;clearInterval(T.iv);wake(false)}
     const el=$('st'+T.step);if(el&&cur==='today'&&!$('timer').matches(':hover'))el.scrollIntoView({behavior:'smooth',block:'start'});
   }else{T.run=false;clearInterval(T.iv);wake(false);T.step=0;T.rem=secs(0);
+    if(S.set.mode===1)dialog('이제 이웃을 위한 중보 기도로 이어가세요','기본 루틴 15분을 마쳤습니다. 심화 과정의 중보 기도 7단계를 하나씩 체크하며 스스로 진행해 보세요.',[['중보 기도 시작',()=>$('inter').scrollIntoView({behavior:'smooth',block:'start'}),'pri'],['닫기',null]]);else
     dialog('오늘의 경건 루틴을 마쳤습니다','말씀과 기도로 하루를 여셨습니다. 기도 제목과 이웃 사랑 다짐을 기록해 두고, 하루 중 실천하신 뒤 마지막 항목을 체크해 주세요.',[['기록하러 가기',()=>{$('memo').focus();$('memo').scrollIntoView({behavior:'smooth',block:'center'})},'pri'],['닫기',null]])}
   markSteps();
 }
@@ -698,7 +734,7 @@ function mini(){const show=(T.run||T.rem<secs(T.step)||T.step>0)&&(!tVis||cur!==
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.run){tick();wake(true)}});
 
 /* ---------- 모드 ---------- */
-function setMode(v){S.set.mode=v;touchSet();if(!T.run)T.rem=secs(T.step);else{T.end=Date.now()+Math.min(T.rem,secs(T.step))*1000}renderAll()}
+function setMode(v){S.set.mode=v;touchSet();toast(v===1?'심화 30분: 기본 루틴 15분 + 이웃을 위한 중보 기도 15분':'1달 집중 15분 기본 루틴');if(!T.run)T.rem=secs(T.step);else{T.end=Date.now()+Math.min(T.rem,secs(T.step))*1000}renderAll()}
 $('m0').onclick=()=>setMode(0);$('m1').onclick=()=>setMode(1);
 
 /* ---------- 30일 여정 ---------- */
@@ -719,7 +755,7 @@ function renderRecords(){
   const ks=Object.keys(S.recs).filter(k=>active(S.recs[k])).sort().reverse();
   if(!ks.length){$('recList').innerHTML='<div class="empty">아직 기록이 없습니다. 오늘의 루틴을 시작하면 이곳에 날짜별로 쌓입니다.</div>';return}
   $('recList').innerHTML=ks.map(k=>{const r=S.recs[k],c=r.checks.filter(Boolean).length,D=DAYS[(r.day||1)-1];
-   return`<details class="rec"><summary><span class="rd">${esc(kDate(k))}</span><span class="rr">${r.day}일차 · ${c}/7</span><span class="rr" style="grid-column:1/-1">${esc(D[0])} · ${esc(D[2])}</span><span class="rp"><i style="width:${c/7*100}%"></i></span></summary><div class="rx">${r.memo?'<b>기도 제목 · 묵상 메모</b>'+esc(r.memo):''}${r.act?'<b>이웃 사랑 실천</b>'+esc(r.act):''}${!r.memo&&!r.act?'<b>메모 없음</b>':''}<b>체크한 항목</b>${esc(CHECKS.filter((x,i)=>r.checks[i]).join('\n')||'없음')}</div></details>`}).join('');
+   return`<details class="rec"><summary><span class="rd">${esc(kDate(k))}</span><span class="rr">${r.day}일차 · ${c}/7</span><span class="rr" style="grid-column:1/-1">${esc(D[0])} · ${esc(D[2])}</span><span class="rp"><i style="width:${c/7*100}%"></i></span></summary><div class="rx">${r.memo?'<b>기도 제목 · 묵상 메모</b>'+esc(r.memo):''}${r.act?'<b>이웃 사랑 실천</b>'+esc(r.act):''}${r.inter&&(r.inter.who||r.inter.pray)?'<b>중보 기도 ('+r.inter.c.filter(Boolean).length+'/7)</b>'+esc((r.inter.who?r.inter.who+'\n':'')+(r.inter.pray||'')):''}${!r.memo&&!r.act?'<b>메모 없음</b>':''}<b>체크한 항목</b>${esc(CHECKS.filter((x,i)=>r.checks[i]).join('\n')||'없음')}</div></details>`}).join('');
 }
 
 /* ---------- 나눔 텍스트 ---------- */
@@ -730,7 +766,7 @@ function dayText(date,r){
    '■ 묵상: '+d.med,'■ 회개 기도: '+d.rep,...(d.I?['■ 사업장 기도 ('+d.I.n+'): '+d.ip]:[]),'',
    '■ 이웃 사랑 실천: '+d.at+' — '+d.ad,'',
    '■ 체크리스트 '+r.checks.filter(Boolean).length+'/7',...CHECKS.map((c,i)=>(r.checks[i]?'✓ ':'· ')+c),
-   ...(r.memo?['','■ 기도 제목 · 묵상 메모',r.memo]:[]),...(r.act?['','■ 이웃 사랑 실천 기록',r.act]:[]),
+   ...(r.inter&&(r.inter.who||r.inter.pray)?['','■ 이웃을 위한 중보 기도 ('+r.inter.c.filter(Boolean).length+'/7)',...(r.inter.who?['대상: '+r.inter.who]:[]),...(r.inter.pray?[r.inter.pray]:[])]:[]),...(r.memo?['','■ 기도 제목 · 묵상 메모',r.memo]:[]),...(r.act?['','■ 이웃 사랑 실천 기록',r.act]:[]),
    '','"'+d.sum+'"','— 믿음의 기업으로 성장하는 KOREA CONTENTS LAB'].join('\n')}
 const allText=()=>Object.keys(S.recs).filter(k=>active(S.recs[k])).sort().map(k=>dayText(k,S.recs[k])).join('\n\n────────\n\n')||'아직 기록이 없습니다.';
 
@@ -812,6 +848,29 @@ function dialog(t,p,bs,pre){$('dlgT').textContent=t;$('dlgP').textContent=p;cons
   function close(){$('dlg').classList.add('hide');document.querySelectorAll('#dlg [data-tmp]').forEach(x=>x.remove())}}
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg'){$('dlg').classList.add('hide');document.querySelectorAll('#dlg [data-tmp]').forEach(x=>x.remove())}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').classList.contains('hide')){$('dlg').classList.add('hide');document.querySelectorAll('#dlg [data-tmp]').forEach(x=>x.remove())}});
+
+/* ---------- 중보 기도 (심화 30분) ---------- */
+const ir=r=>r.inter||(r.inter={c:Array(7).fill(false),who:'',notes:'',pray:''});
+let iOpen=-1;
+function renderInter(){
+  const sec=$('inter');if(!sec)return;
+  sec.classList.toggle('hide',S.set.mode!==1);if(S.set.mode!==1)return;
+  const r=todayRec(),I=ir(r),n=I.c.filter(Boolean).length,cur=I.c.indexOf(false),v=IV[(shownDay()-1)%IV.length];
+  $('iBar').style.width=(n/7*100)+'%';$('iTx').textContent=n+' / 7 완료';$('iDone').classList.toggle('hide',n<7);
+  $('iList').innerHTML=INTER.map((s,i)=>{
+    let body=`<p>${s.g}</p>`;
+    if(s.ex)body+=`<div class="pray">${s.ex}</div>`;
+    if(s.vs)body+=`<blockquote>${v[1]}<cite>${v[0]}</cite></blockquote>`;
+    if(s.in)body+=`<textarea data-ii="${s.in}" placeholder="${s.ph}" aria-label="${s.t}">${esc(I[s.in])}</textarea>`;
+    if(i===cur)body+=`<button class="btn pri" data-inext="${i}">${i<6?'이 단계 마치고 다음으로':'중보 기도 마치기'}</button>`;
+    return `<li class="ist ${I.c[i]?'dn':''} ${i===cur?'cur':''} ${i===iOpen?'open':''}" id="is${i}"><label class="ih"><input type="checkbox" data-ic="${i}" ${I.c[i]?'checked':''}><span><b>${i+1}. ${s.t}</b><small>권장 ${s.m}분</small></span></label><div class="ib">${body}</div></li>`}).join('');
+}
+function iSet(i,v){const r=todayRec(),I=ir(r);I.c[i]=v;touch(today());renderInter();renderHead();
+  const c=I.c.indexOf(false);if(v&&c>=0){const el=$('is'+c);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}}
+$('iList').addEventListener('change',e=>{const i=e.target.dataset.ic;if(i!=null)iSet(+i,e.target.checked)});
+$('iList').addEventListener('click',e=>{const b=e.target.closest('[data-inext]');if(b){iSet(+b.dataset.inext,true);return}
+  const h=e.target.closest('.ih');if(h&&e.target.tagName!=='INPUT'){e.preventDefault();const li=h.parentNode,i=+li.id.slice(2);iOpen=iOpen===i?-1:i;li.classList.toggle('open',iOpen===i)}});
+let iT;$('iList').addEventListener('input',e=>{const k=e.target.dataset.ii;if(!k)return;ir(todayRec())[k]=e.target.value;clearTimeout(iT);iT=setTimeout(()=>{touch(today());renderHead()},600)});
 
 /* ---------- 영접 기도 ---------- */
 const accOpen=()=>{$('accv').classList.remove('hide');$('accv').scrollTop=0;document.body.style.overflow='hidden';$('accClose').focus()};
