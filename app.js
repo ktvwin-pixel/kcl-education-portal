@@ -472,3 +472,14 @@ consentSendBtn.addEventListener("click", () => {
 
 // Administrator access has moved to the separate owner-private site.
 // Legacy browser records are left untouched.
+
+// Shared HTML escaping for the public Q&A renderer.
+function escapeHtml(value) {
+  return String(value || "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
