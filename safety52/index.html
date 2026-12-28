@@ -521,5 +521,16 @@ KCLSafety52.open();
 document.getElementById('openBoard').addEventListener('click',()=>KCLSafety52.open());
 }
 </script>
+<script src="../shared/kcl-tour.js"></script>
+<script>
+/* KCL 처음 사용 안내 */
+KCLTour&&KCLTour.help('s52-start',[
+ {title:'52주 안전 상황판',text:'매주 이번 주에 조심할 재난·안전사고 3가지와 지금 할 일을 알려 줍니다. 실시간 공식 경보가 아니라 계절 위험도 안내예요.'},
+ {title:'1. 지역 고르기',text:'지역을 고르면 그 지역 통계에 맞춰 위험도가 바뀝니다. 고른 지역은 이 기기에만 저장돼요.'},
+ {sel:'#openBoard',title:'2. 이번 주 상황판 열기',text:'위험 3가지와 할 일을 확인하세요. 가족·직장에 한 줄로 공유하기 좋습니다.'},
+ {title:'3. 체크리스트로 실천',text:'할 일을 하나씩 체크하세요. 매주 같은 요일에 다시 열어 체크하면 1년 52번의 반복 훈련이 됩니다.'},
+ {title:'공식 발령이 우선',text:'기상특보·재난문자 등 공식 발령이 나오면 그 안내를 먼저 따르세요.'}
+],{endLabel:'이번 주 보기'});
+</script>
 </body>
 </html>
