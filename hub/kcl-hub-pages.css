@@ -91,3 +91,20 @@
 .kt-b{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;background:#e9eef0;color:#10233E}
 .kt-b.p{background:#292C75;color:#fff}
 .kt-dots{display:flex;gap:4px;margin:0 0 10px}.kt-dots i{width:7px;height:7px;border-radius:50%;background:#d3dbde}.kt-dots i.on{background:#292C75}
+/* 2026-12-31: 연계 사이트, 로그아웃, 가격 칸 결제 */
+.kpg-links{max-width:1200px;margin:0 auto;padding:48px 20px 56px;box-sizing:border-box}
+.kpg-links .kpg-ey{display:block;color:#1f9e8a}
+.kpg-links h2{margin:0 0 6px;font-size:28px;color:#10233E}
+.kpg-ld{margin:0 0 20px;color:#5b6b7c;font-size:15px}
+.kpg-lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kpg-lc{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #dce3ea;border-radius:14px;padding:20px}
+.kpg-lc strong{font-size:18px;color:#10233E}
+.kpg-lc p{margin:0 0 6px;color:#3d4b5c;font-size:15px;line-height:1.55;flex:1}
+.kpg-lc .kpg-pb{display:inline-block;width:auto;align-self:flex-start;margin:0}
+@media(max-width:900px){.kpg-lgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.kpg-lgrid{grid-template-columns:1fr}.kpg-links h2{font-size:23px}}
+.kpg-nav a.kpg-out{margin-left:auto;color:#5b6b7c;border:1px solid #dce3ea}
+.kpg-buy{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+.kpg-buy .kpg-pb{display:block;width:100%;margin:0;padding:11px 12px;font-size:14px}
+#kcl-price .kp-c.kpg-click{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+#kcl-price .kp-c.kpg-click:hover{border-color:#292C75;box-shadow:0 4px 14px rgba(41,44,117,.12)}

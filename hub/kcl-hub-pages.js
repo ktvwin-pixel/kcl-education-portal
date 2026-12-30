@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261230a';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231a';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -30,7 +30,8 @@ var PAGES=[
  {k:'region',t:'권역 본부',ids:['kcl-region']},
  {k:'guide',t:'이용 안내',ids:['kcl-guide','kcl-ways']},
  {k:'price',t:'가격 안내',ids:['kcl-price']},
- {k:'contact',t:'문의',ids:['kcl-contact','kcl-ai']}
+ {k:'contact',t:'문의',ids:['kcl-contact','kcl-ai']},
+ {k:'links',t:'연계 사이트',ids:['kcl-links']}
 ];
 var ALWAYS=[];/* 위 두 띠(.kcl-top, 2027 안내)와 .legal 은 늘 보임 */
 var kids=[].slice.call(KH.children);
@@ -317,9 +318,67 @@ function pageTour(k){var s=TOURS[k];if(!s)return;setTimeout(function(){if(CUR===
 var HELP=el('button','kpg-help','? 사용법');HELP.type='button';HELP.setAttribute('aria-label','이 화면 사용법 다시 보기');
 HELP.addEventListener('click',function(){var s=TOURS[CUR]||TOURS.home;if(!TOURS[CUR]&&CUR!=='home'){TOUR.run('hub-x',[{title:'이 화면 사용법',text:'위쪽 메뉴 띠에서 다른 화면으로 옮겨 갈 수 있습니다. 홈으로 가면 처음 사용 안내를 다시 볼 수 있습니다.'}],true);return}TOUR.run('hub-'+(TOURS[CUR]?CUR:'home')+'-v1',s,true)});
 
+
+/* ---------- 8. 연계 사이트 화면 ---------- */
+var LINKS=[
+ {t:'KCL 블로그',d:'재난소통·위기소통 글과 교육 소식을 올리는 네이버 블로그입니다.',u:'https://blog.naver.com/dc_expert',b:'블로그 바로가기'}
+];
+var LINKSEC=el('section','kpg-links');LINKSEC.id='kcl-links';LINKSEC.setAttribute('aria-labelledby','kpgLinksT');
+LINKSEC.innerHTML='<span class="kpg-ey">연계 사이트</span><h2 id="kpgLinksT">KCL과 이어진 사이트</h2><p class="kpg-ld">새 창으로 열립니다.</p><div class="kpg-lgrid">'+
+ LINKS.map(function(x){return '<div class="kpg-lc"><strong>'+esc(x.t)+'</strong><p>'+esc(x.d)+'</p><a class="kpg-pb p" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.b)+' →</a></div>'}).join('')+'</div>';
+
+/* ---------- 9. 로그인한 사람(관리자 포함) 로그아웃 버튼 ---------- */
+var LOGOUT='/logout.cm?back_url=Lw%3D%3D';
+function clearMine(){['kclInstr','kclLearn','kclMemberCode','kcl_mp'].forEach(function(k){ss(k,null);ls(k,null)})}
+function addLogout(){
+ if(isGuest())return;
+ var vis=$$('a[href*="logout"]').filter(function(a){return a.offsetParent!==null&&!a.classList.contains('kpg-out')});
+ if(!$('.kpg-out',NAV)){var na=el('a','kpg-out','로그아웃');na.href=LOGOUT;na.addEventListener('click',clearMine);$('.kpg-navin',NAV).appendChild(na)}
+ if(vis.length)return;
+ var hw=document.getElementById('doz_header_wrap')||document.body;
+ var me=$$('a,button',hw).filter(function(a){return a.offsetParent!==null&&/^\s*내 정보\s*$/.test(a.textContent)})[0];
+ if(me&&!$('.kpg-hout')){var b=me.cloneNode(false);b.removeAttribute('id');b.removeAttribute('onclick');if(b.tagName==='A')b.setAttribute('href',LOGOUT);b.className=(me.className||'')+' kpg-hout';b.textContent='로그아웃';
+  if(b.tagName!=='A'){b=el('a',(me.className||'')+' kpg-hout','로그아웃');b.href=LOGOUT}
+  b.addEventListener('click',clearMine);me.parentNode.insertBefore(b,me.nextSibling)}
+}
+
+/* ---------- 10. 가격 안내: 칸을 누르면 결제 화면(상품 페이지)으로 ---------- */
+/* idx: 아임웹 상품 번호. 숨김 상품은 열리지 않으니 공개한 상품만 적습니다. 없으면 '견적·결제 문의'로 보냅니다. */
+var PRICE={
+ '기관 연간 이용권(표준)':[{l:'결제하기 (부가세 포함 13,200,000원)',i:0}],
+ '진행자 추가':[{l:'결제하기 (1인 660,000원, 부가세 포함)',i:0}],
+ '이용권 1회':[{l:'결제하기 (부가세 포함 330,000원)',i:0}],
+ '기간 이용권':[{l:'1개월 결제 (550,000원)',i:0},{l:'3개월 결제 (1,320,000원)',i:0},{l:'6개월 결제 (2,310,000원)',i:0}],
+ '강사양성 과정':[{l:'결제하기 (1인 450,000원)',i:0}],
+ '강사 보수교육':[{l:'결제하기 (1인 180,000원)',i:0}],
+ '웹앱 회원 월간 이용권(개인)':[{l:'월간 이용권 구매하기',i:13}],
+ '웹앱 회원 연간 이용권(개인)':[{l:'연간 이용권 구매하기',i:0}]
+};
+var ASK={'기관 연간 이용권(라이트)':1,'기관 교육 패키지':1,'맞춤 제작':1};
+var ORG=/^(기관|진행자|이용권 1회|기간 이용권)/;
+function shopUrl(i){return '/shop_view/?idx='+i}
+function hookPrice(){
+ $$('#kcl-price .kp-c').forEach(function(c){
+  if(c.__kpg)return;c.__kpg=1;
+  var t=($('.kp-h strong',c)||{}).textContent||'';t=t.trim();
+  var list=PRICE[t],live=(list||[]).filter(function(x){return x.i>0});
+  var box=el('div','kpg-buy');
+  if(live.length){
+   live.forEach(function(x,n){var a=el('a','kpg-pb'+(n?'':' p'),esc(x.l)+' →');a.href=shopUrl(x.i);box.appendChild(a)});
+   if(ORG.test(t)){var q=el('a','kpg-pb','견적서 먼저 받기');q.href='#kcl-contact';box.appendChild(q)}
+   c.classList.add('kpg-click');c.setAttribute('data-kpg-buy',shopUrl(live[0].i));
+  }else if(list||ASK[t]){
+   var a2=el('a','kpg-pb p',list?'결제 준비 중 · 견적·결제 문의 →':'견적 문의 →');a2.href='#kcl-contact';box.appendChild(a2);
+  }else return;
+  $$('a.kbtn[href*="shop_view"]',c).forEach(function(o){o.style.display='none'});
+  var det=$('details',c);c.insertBefore(box,det||null);
+  c.addEventListener('click',function(e){var u=c.getAttribute('data-kpg-buy');if(!u)return;if(e.target.closest('a,button,details,summary,input,label'))return;location.href=u});
+ });
+}
+
 /* ---------- 7. 조립 ---------- */
 var band2=kids[1]||kids[0];KH.insertBefore(NAV,band2.nextSibling);
-KH.insertBefore(HOME,HERO||NAV.nextSibling);kids=[].slice.call(KH.children);
+KH.insertBefore(HOME,HERO||NAV.nextSibling);KH.insertBefore(LINKSEC,LEGAL||null);kids=[].slice.call(KH.children);
 if(HERO)HERO.style.display='none';if(PATHS)PATHS.setAttribute('data-kpg-old','1');
 document.body.appendChild(POP);document.body.appendChild(CM);document.body.appendChild(HELP);
 KH.classList.add('kpg-on');
@@ -328,4 +387,5 @@ if(!go(startId||null,false))go(null,false);
 hookSearch();setTimeout(hookSearch,1500);
 stickNav();window.addEventListener('scroll',function(){if(!stickNav.t)stickNav.t=setTimeout(function(){stickNav.t=0;stickNav()},120)},{passive:true});window.addEventListener('resize',stickNav);
 setTimeout(autoLogin,1600);setTimeout(lcAuto,1800);
+hookPrice();addLogout();setTimeout(addLogout,1500);
 })();
