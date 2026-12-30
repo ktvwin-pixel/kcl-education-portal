@@ -371,7 +371,7 @@ function hookPrice(){
    var a2=el('a','kpg-pb p',list?'결제 준비 중 · 견적·결제 문의 →':'견적 문의 →');a2.href='#kcl-contact';box.appendChild(a2);
   }else return;
   $$('a.kbtn[href*="shop_view"]',c).forEach(function(o){o.style.display='none'});
-  var det=$('details',c);c.insertBefore(box,det||null);
+  var det=$('details',c);if(det)det.parentNode.insertBefore(box,det);else c.appendChild(box);
   c.addEventListener('click',function(e){var u=c.getAttribute('data-kpg-buy');if(!u)return;if(e.target.closest('a,button,details,summary,input,label'))return;location.href=u});
  });
 }
