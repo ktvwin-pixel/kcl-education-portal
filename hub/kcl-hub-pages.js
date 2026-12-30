@@ -1,0 +1,331 @@
+/* KCL 허브(kclhub.imweb.me) 화면 나누기·5초 슬라이드·코드 한 번 입력·처음 사용 안내 (2026-12-30)
+   아임웹 공통 코드(Footer)의 짧은 불러오기 코드가 이 파일을 홈에서만 불러옵니다. 그 불러오기 코드를 지우면 예전 화면으로 돌아갑니다. */
+(function(){
+if(window.__kclPages)return;
+var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
+/* 스타일: 같은 폴더의 kcl-hub-pages.css */
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261230a';document.head.appendChild(l)})();
+window.__kclPages=1;
+var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
+var KH=document.querySelector('.kclh');if(!KH)return;
+var API='https://script.google.com/macros/s/AKfycbyycom38BvEWaeRcOz2WRwT3oSCJwsUEj-vva5Dxr7zanve7BuAX6rs_luTf47sAx9Z/exec';
+var JOIN='/site_join_type_choice?back_url=Lw%3D%3D',LOGIN='/login?back_url=Lw%3D%3D';
+var APPDOM=/^https:\/\/kcl-communication\.safellee\.chatgpt\.site\/kcl-instructor\//;
+var CDN='https://cdn.imweb.me/thumbnail/20261217/';
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function isGuest(){if(window.IS_GUEST===false)return false;if(window.MEMBER_UID)return false;if(/(^|;\s*)_imweb_login_state=Y(;|$)/.test(document.cookie))return false;return true}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){}}
+function post(o){return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
+
+/* ---------- 1. 화면(페이지) 나누기 ---------- */
+var PAGES=[
+ {k:'home',t:'홈',ids:[]},
+ {k:'apps',t:'웹앱',ids:['kcl-apps','kcl-find']},
+ {k:'class',t:'수업·강사 코드',ids:['kcl-class']},
+ {k:'course',t:'교육·강사양성',ids:['kcl-course','kcl-teamedu']},
+ {k:'region',t:'권역 본부',ids:['kcl-region']},
+ {k:'guide',t:'이용 안내',ids:['kcl-guide','kcl-ways']},
+ {k:'price',t:'가격 안내',ids:['kcl-price']},
+ {k:'contact',t:'문의',ids:['kcl-contact','kcl-ai']}
+];
+var ALWAYS=[];/* 위 두 띠(.kcl-top, 2027 안내)와 .legal 은 늘 보임 */
+var kids=[].slice.call(KH.children);
+var HERO=$('#kcl-top',KH),TRUST=$('.trust',KH),PATHS=$('#kcl-paths',KH),LEGAL=$('.legal',KH);
+var FORMSEC=(function(){var w=document.getElementById('w20261212e98bba5a48f48');return w?w.closest('[class*=section_wrap]'):null})();
+function pageOfId(id){
+ if(!id)return null;var t=document.getElementById(id);if(!t)return null;
+ for(var i=0;i<PAGES.length;i++){var p=PAGES[i];for(var j=0;j<p.ids.length;j++){var s=document.getElementById(p.ids[j]);if(s&&(s===t||s.contains(t)))return p.k}}
+ if(FORMSEC&&FORMSEC.contains(t))return 'contact';
+ if(t===HERO||(PATHS&&PATHS.contains(t)))return 'home';
+ return null;
+}
+var NAV,HOME,SLIDER,CUR='';
+function show(k){
+ CUR=k;KH.setAttribute('data-kpg',k);
+ var p=PAGES.filter(function(x){return x.k===k})[0]||PAGES[0];
+ kids.forEach(function(e,i){
+  if(i<2||e===LEGAL||e===NAV){e.style.display='';return}
+  if(e===HOME){e.style.display=k==='home'?'':'none';return}
+  if(e===TRUST){e.style.display=k==='home'?'':'none';return}
+  e.style.display=p.ids.indexOf(e.id)>=0?'':'none';
+ });
+ if(FORMSEC)FORMSEC.style.display=k==='contact'?'':'none';
+ if(NAV)$$('a',NAV).forEach(function(a){var on=a.getAttribute('data-k')===k;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(k==='apps')appsTab(null);
+ document.title=(k==='home'?'':p.t+' · ')+'KOREA CONTENTS LAB';
+ if(k==='home')slideStart();else slideStop();
+}
+function hdrH(){var w=document.getElementById('doz_header_wrap');if(!w)return 0;var f=[w].concat([].slice.call(w.querySelectorAll('*'))).filter(function(x){var c=getComputedStyle(x);return (c.position==='fixed'||c.position==='sticky')&&x.offsetHeight>30})[0];if(!f)return 0;var r=f.getBoundingClientRect();return r.top<=1&&r.bottom>0&&r.bottom<200?Math.round(r.bottom):0}
+function stickNav(){if(NAV)NAV.style.top=hdrH()+'px'}
+function topOf(e){return e.getBoundingClientRect().top+scrollY-hdrH()-(NAV?NAV.offsetHeight:0)-8}
+function go(id,push){
+ var k=id==null?'home':pageOfId(id);if(!k)return false;
+ if(id&&/^kcl-(cls|free|org|biz|mem|edu)$/.test(id)){show('apps');appsTab(id==='kcl-mem'||id==='kcl-edu'?'kcl-org':id);}
+ else if(id==='kcl-find'){show('apps');appsTab('kcl-find');}
+ else show(k);
+ if(push!==false){var h=id?'#'+id:location.pathname;try{history.pushState({kpg:id||''},'',h)}catch(e){}}
+ var t=id&&document.getElementById(id);var first=(PAGES.filter(function(x){return x.k===k})[0]||{ids:[]}).ids[0];
+ setTimeout(function(){
+  if(t&&id!==first&&id!=='kcl-top'&&!/^kcl-(cls|free|org|biz|find)$/.test(id))window.scrollTo({top:topOf(t),behavior:'auto'});
+  else{var fs=k==='home'?null:(document.getElementById(first)||null);window.scrollTo({top:fs?Math.max(0,fs.getBoundingClientRect().top+scrollY-hdrH()-(NAV?NAV.offsetHeight:0)):0,behavior:'auto'})}
+  pageTour(k,id);
+ },30);
+ return true;
+}
+function hashId(h){h=String(h||'').replace(/^.*#/,'');try{h=decodeURIComponent(h)}catch(e){}return /^[A-Za-z][\w-]*$/.test(h)?h:''}
+/* 기존 회원 안내 팝업이 클릭을 먼저 막아도 화면은 바꿔 둡니다(팝업에서 '둘러보기'를 누르면 그 화면이 보이게). */
+window.addEventListener('click',function(ev){
+ var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;if(!a)return;
+ if(a.closest('.kpg-slider')||a.closest('.kpg-nav')||(a.matches('#kcl-org a.open')&&!a.__kpgApp))return;
+ var h=a.getAttribute('href')||'';if(!/^(\/|\/index)?#/.test(h))return;
+ if(a.target&&a.target!=='_self')return;
+ var id=hashId(h);
+ if(!id){ev.preventDefault();go(null);return}
+ if(pageOfId(id)||id==='kcl-find'){ev.preventDefault();var m=$('#mobile_slide_menu_wrap .slide-close');if(m&&a.closest('#mobile_slide_menu_wrap'))try{m.click()}catch(e){}go(id)}
+},true);
+window.addEventListener('popstate',function(){var id=hashId(location.hash);go(id||null,false)});
+window.addEventListener('hashchange',function(){var id=hashId(location.hash);if(id&&pageOfId(id))go(id,false)});
+/* 머리말 검색창: 검색하면 웹앱 화면의 '검색으로 찾기'로 */
+function hookSearch(){$$('input[aria-label="웹앱 검색"]').forEach(function(i){if(KH.contains(i)||i.__kpg)return;i.__kpg=1;i.addEventListener('keydown',function(e){if(e.key==='Enter'){show('apps');appsTab('kcl-find');try{history.pushState({kpg:'kcl-find'},'','#kcl-find')}catch(x){}}},true)})}
+
+/* ---------- 2. 메뉴 띠 ---------- */
+NAV=el('nav','kpg-nav');NAV.setAttribute('aria-label','KCL 허브 메뉴');
+NAV.innerHTML='<div class="kpg-navin">'+PAGES.map(function(p){var first=p.ids[0];return '<a href="'+(first?'#'+first:'/')+'" data-k="'+p.k+'">'+esc(p.t)+'</a>'}).join('')+'</div>';
+$$('a',NAV).forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=a.getAttribute('data-k');var p=PAGES.filter(function(x){return x.k===k})[0];go(p.ids[0]||null)})});
+
+/* ---------- 3. 홈: 5초 슬라이드 + 대상 고르기 ---------- */
+var SL=[
+ {img:'ad908201b25c1.jpg',ey:'재난·위기소통 웹앱과 교육',t:'재난 현장의 첫 보고,<br>브리핑까지 연습하세요',x:'초동보고 연습부터 시민 안전교육까지, 웹앱과 교육을 한곳에서 만납니다.',go:'kcl-apps',more:'웹앱 보기'},
+ {img:'bf85bd90647cd.jpg',ey:'수업용 · 공공 일반 / 소방 과정',t:'조별 상황실습 게임으로<br>수업을 엽니다',x:'진행자가 수업을 열면 교육생은 입장 QR로 들어와 조별로 대응을 겨룹니다.',go:'kcl-class',more:'수업 열기·참여'},
+ {img:'6c24b74b0c48c.jpg',ey:'시민·학생·대원',t:'무료 체험 앱 7개,<br>가입하면 바로 씁니다',x:'재난소통 영웅, 생활안전 상황판(52주) 같은 체험 앱을 무료로 열어 봅니다.',go:'kcl-free',more:'체험 앱 보기'},
+ {img:'a438a5f2cd527.jpg',ey:'강사·이용 기관 담당자',t:'강사 코드 한 번으로<br>대표 앱 6개',x:'현장 소통 실습실, 현장 브리핑 실습, AI 지시문 스튜디오 등 기능 15가지를 씁니다.',go:'kcl-instr',more:'강사 코드로 열기'},
+ {img:'9be422afc2d91.jpg',ey:'강사양성 과정',t:'16시간 과정으로<br>재난소통 강사가 됩니다',x:'온라인 실시간 12시간과 대면 실습 4시간. 수료하면 수료증과 1년 강사 코드를 받습니다.',go:'kcl-trainer',more:'강사양성 보기'},
+ {img:'b32553d747496.jpg',ey:'기관 맞춤 교육',t:'우리 기관의 상황으로<br>함께 연습하세요',x:'교육 대상과 인원, 훈련할 상황을 정해 주시면 과정 설계를 도와드립니다.',go:'kcl-teamedu',more:'맞춤 교육 보기'},
+ {img:'21db430b2d15d.jpg',ey:'전국 7개 권역 운영본부',t:'우리 권역 교육 일정을<br>한눈에 봅니다',x:'권역을 고르면 그 권역 본부의 기수와 개설 과목, 교육 일정이 나옵니다.',go:'kcl-region',more:'권역 본부 보기'}
+];
+HOME=el('div','kpg-home');
+var sh='<section class="kpg-slider" aria-roledescription="carousel" aria-label="KCL 허브 주요 내용"><div class="kpg-track">'+
+ SL.map(function(s,i){return '<div class="kpg-slide'+(i?'':' on')+'" role="group" aria-roledescription="slide" aria-label="'+(i+1)+' / '+SL.length+'" data-i="'+i+'"'+(i?' aria-hidden="true"':'')+'>'+
+  '<img src="'+CDN+s.img+'" alt="" loading="'+(i?'lazy':'eager')+'"><div class="kpg-shade"></div>'+
+  '<div class="kpg-cap"><span class="kpg-ey">'+s.ey+'</span><h2>'+s.t+'</h2><p>'+esc(s.x)+'</p><span class="kpg-cta">'+esc(s.more)+' →</span></div></div>'}).join('')+
+ '</div><button type="button" class="kpg-arr prev" aria-label="이전 슬라이드">‹</button><button type="button" class="kpg-arr next" aria-label="다음 슬라이드">›</button>'+
+ '<div class="kpg-ctl"><div class="kpg-dots">'+SL.map(function(s,i){return '<button type="button" aria-label="'+(i+1)+'번째 슬라이드"'+(i?'':' aria-current="true"')+'></button>'}).join('')+'</div><button type="button" class="kpg-pause" aria-label="슬라이드 멈춤">❚❚</button></div></section>';
+var AUD=[
+ {k:'learn',ico:'🎓',t:'수업에 참여한 교육생',x:'강사에게 받은 교육 코드(E)로 그 수업의 앱만 엽니다.',go:'kcl-learn',b:'교육 코드 넣기'},
+ {k:'free',ico:'🙋',t:'시민·학생·대원',x:'무료 회원가입 후 체험 앱 7개를 바로 씁니다.',go:'kcl-free',b:'체험 앱 보기'},
+ {k:'instr',ico:'🧑‍🏫',t:'강사·이용 기관 담당자',x:'강사 코드(T)나 이용 코드(M)를 한 번 넣고 대표 앱 6개를 씁니다.',go:'kcl-instr',b:'강사 코드로 시작'},
+ {k:'org',ico:'🏢',t:'기관·기업 담당자',x:'기관 교육, 맞춤 과정, 견적을 문의합니다.',go:'kcl-course',b:'교육·견적 보기'}
+];
+sh+='<section class="kpg-aud band"><div class="wrap"><span class="eyebrow">어디서 시작할까요</span><h2>나에게 맞는 길을 고르세요</h2><p class="lead">고른 길에 필요한 웹앱과 안내만 보여 드립니다.</p><div class="kpg-audg">'+
+ AUD.map(function(a){return '<a class="kpg-audc" href="#'+a.go+'" data-aud="'+a.k+'"><span class="ico" aria-hidden="true">'+a.ico+'</span><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><em>'+esc(a.b)+' →</em></a>'}).join('')+
+ '</div><div class="kpg-more"><a href="#kcl-apps">전체 웹앱</a><a href="#kcl-course">교육·강사양성</a><a href="#kcl-region">권역 본부</a><a href="#kcl-guide">이용 안내</a><a href="#kcl-price">가격 안내</a><a href="#kcl-contact">문의</a></div></div></section>';
+HOME.innerHTML=sh;
+$$('.kpg-audc',HOME).forEach(function(a){a.addEventListener('click',function(){ls('kclAud',a.getAttribute('data-aud'))},true)});
+SLIDER=$('.kpg-slider',HOME);
+var si=0,timer=null,paused=false,hover=false;
+function slideTo(n){var ss2=$$('.kpg-slide',SLIDER),ds=$$('.kpg-dots button',SLIDER);si=(n+ss2.length)%ss2.length;ss2.forEach(function(s,i){s.classList.toggle('on',i===si);if(i===si)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true')});ds.forEach(function(d,i){if(i===si)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})}
+function slideStart(){slideStop();if(paused)return;timer=setInterval(function(){if(!hover&&!document.hidden&&!$('.kpg-pop.on')&&!$('.kt-box'))slideTo(si+1)},5000)}
+function slideStop(){if(timer){clearInterval(timer);timer=null}}
+$('.prev',SLIDER).addEventListener('click',function(e){e.stopPropagation();slideTo(si-1);slideStart()});
+$('.next',SLIDER).addEventListener('click',function(e){e.stopPropagation();slideTo(si+1);slideStart()});
+$$('.kpg-dots button',SLIDER).forEach(function(d,i){d.addEventListener('click',function(e){e.stopPropagation();slideTo(i);slideStart()})});
+var pb=$('.kpg-pause',SLIDER);pb.addEventListener('click',function(e){e.stopPropagation();paused=!paused;pb.textContent=paused?'▶':'❚❚';pb.setAttribute('aria-label',paused?'슬라이드 다시 넘기기':'슬라이드 멈춤');if(paused)slideStop();else slideStart()});
+SLIDER.addEventListener('mouseenter',function(){hover=true});SLIDER.addEventListener('mouseleave',function(){hover=false});
+SLIDER.addEventListener('focusin',function(){hover=true});SLIDER.addEventListener('focusout',function(){hover=false});
+var tx=null;SLIDER.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+SLIDER.addEventListener('touchend',function(e){if(tx==null)return;var d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>45){SLIDER.__swiped=Date.now();slideTo(si+(d<0?1:-1));slideStart()}},{passive:true});
+$$('.kpg-slide',SLIDER).forEach(function(s){s.setAttribute('tabindex','0');function open(){if(SLIDER.__swiped&&Date.now()-SLIDER.__swiped<400)return;slidePop(SL[+s.getAttribute('data-i')])}s.addEventListener('click',open);s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
+
+/* 슬라이드를 누르면 뜨는 가입 유도 팝업 (로그인한 회원은 그 화면으로 바로) */
+var POP=el('div','kpg-pop');POP.setAttribute('role','dialog');POP.setAttribute('aria-modal','true');POP.setAttribute('aria-labelledby','kpgPopT');
+POP.innerHTML='<div class="kpg-popc"><button type="button" class="kpg-x" aria-label="닫기">×</button><span class="kpg-popey"></span><h3 id="kpgPopT"></h3><p class="kpg-popx"></p>'+
+ '<ul><li>재난소통 체험 앱 7개 무료</li><li>강사 등록과 강사 코드 신청</li><li>교육 신청과 강의 이력·경력증명서 (강사)</li></ul>'+
+ '<a class="kpg-pb p" href="'+JOIN+'">무료 회원가입</a><a class="kpg-pb" href="'+LOGIN+'">이미 회원이에요, 로그인</a><button type="button" class="kpg-pl"></button></div>';
+var popGo=null,popBack=null;
+function popClose(){POP.classList.remove('on');if(popBack)try{popBack.focus()}catch(e){}}
+function slidePop(s){
+ if(!isGuest()){go(s.go);return}
+ popGo=s.go;popBack=document.activeElement;
+ $('.kpg-popey',POP).textContent=s.ey;$('#kpgPopT',POP).innerHTML='KCL 회원으로 함께해 주세요';
+ $('.kpg-popx',POP).textContent=s.t.replace(/<br>/g,' ')+' — 가입은 무료이고, 로그인하면 아래를 바로 쓸 수 있어요.';
+ $('.kpg-pl',POP).textContent=s.more+'만 먼저 볼게요';
+ POP.classList.add('on');setTimeout(function(){try{$('.kpg-pb.p',POP).focus()}catch(e){}},30);
+}
+$('.kpg-x',POP).addEventListener('click',popClose);
+$('.kpg-pl',POP).addEventListener('click',function(){popClose();if(popGo)go(popGo)});
+POP.addEventListener('click',function(e){if(e.target===POP)popClose()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&POP.classList.contains('on'))popClose()});
+
+/* ---------- 4. 웹앱 화면: 대상별 탭 ---------- */
+var TABS=[['kcl-free','회원 체험 (무료)'],['kcl-cls','수업 코드 (교육생)'],['kcl-org','강사 코드 (강사·기관)'],['kcl-biz','기관·기업 문의'],['kcl-find','검색으로 찾기']];
+var ATAB=null,TABBAR=null;
+function appsTab(id){
+ var A=document.getElementById('kcl-apps');if(!A)return;
+ if(!TABBAR){TABBAR=el('div','kpg-tabs');TABBAR.setAttribute('role','tablist');TABBAR.setAttribute('aria-label','대상별 웹앱');
+  TABBAR.innerHTML=TABS.map(function(t){return '<button type="button" role="tab" data-t="'+t[0]+'">'+esc(t[1])+'</button>'}).join('');
+  var anchor=$('.kcl-cr',A)||$('.lead',A);var w=$('.wrap',A)||A;if(anchor&&anchor.parentElement===w)w.insertBefore(TABBAR,anchor.nextSibling);else w.insertBefore(TABBAR,$('#kcl-cls',A));
+  $$('button',TABBAR).forEach(function(b){b.addEventListener('click',function(){appsTab(b.getAttribute('data-t'));var t=b.getAttribute('data-t');try{history.replaceState({kpg:t},'','#'+t)}catch(e){}})});}
+ if(!id){var aud=ls('kclAud');id=ATAB||({learn:'kcl-cls',free:'kcl-free',instr:'kcl-org',org:'kcl-biz'})[aud]||'kcl-free'}
+ ATAB=id;
+ ['kcl-cls','kcl-free','kcl-org','kcl-biz'].forEach(function(g){var e=document.getElementById(g);if(e)e.style.display=(g===id)?'':'none'});
+ var F=document.getElementById('kcl-find');if(F)F.style.display=id==='kcl-find'?'':'none';
+ $$('button',TABBAR).forEach(function(b){var on=b.getAttribute('data-t')===id;b.setAttribute('aria-selected',on?'true':'false');b.classList.toggle('on',on)});
+}
+
+/* ---------- 5. 강사 코드 한 번 입력 ---------- */
+var IC=$('#icForm'),ICAPPS=$('#icApps'),ICLIST=$('#icList'),ICMSG=$('#icMsg');
+var SES=null;try{SES=JSON.parse(ss('kclInstr')||'null')}catch(e){}
+var pend=null,auto=false,TK_OFF=false;
+var LSES=null;try{LSES=JSON.parse(ss('kclLearn')||'null')}catch(e){}
+function code(){return SES&&SES.c||''}
+function kind(){return SES&&SES.k||''}
+/* 앱으로 넘어갈 때 붙이는 1회용 입장권(10분). 앱이 입장권을 받으면 코드를 다시 묻지 않습니다. */
+var TK={i:{t:null,busy:false},l:{t:null,busy:false}};
+function tkCode(w){return w==='l'?(LSES&&LSES.c||''):code()}
+function getTicket(w){
+ w=w||'i';var o=TK[w],c=tkCode(w);if(TK_OFF||o.busy||!c)return;o.busy=true;
+ post({action:'ic_ticket',code:c}).then(function(j){o.busy=false;if(j&&j.ok&&j.ticket){o.t={t:j.ticket,u:Date.now()+Math.max(60,(+j.ttl||600)-60)*1000}}else if(j&&/action|unknown|unsupported/.test(String(j.error||'')))TK_OFF=true}).catch(function(){o.busy=false});
+}
+function ticketFor(href,w){
+ var o=TK[w];if(!o.t||o.t.u<Date.now()){o.t=null;getTicket(w);return href}
+ var t=o.t.t;o.t=null;setTimeout(function(){getTicket(w)},300);
+ return href.replace(/#.*$/,'')+'#kclt='+encodeURIComponent(t);
+}
+var BOARD=/^https:\/\/kcl-fire-command\.safellee\.chatgpt\.site\/board/;
+document.addEventListener('click',function(ev){
+ var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;if(!a)return;
+ var h=a.getAttribute('href')||'',w='';
+ if(a.closest('#lcList')&&tkCode('l')&&(APPDOM.test(h)||BOARD.test(h)))w='l';
+ else if(code()&&(APPDOM.test(h)||(BOARD.test(h)&&kind()==='T')))w='i';
+ else if(tkCode('l')&&BOARD.test(h))w='l';
+ if(w)a.setAttribute('href',ticketFor(h,w));
+},true);
+/* 교육생 교육 코드(E)도 한 번만: 같은 창에서는 다시 넣지 않게 */
+var LC=$('#lcForm'),LCAPPS=$('#lcApps'),lpend=null,lauto=false;
+function lcOk(){return LCAPPS&&!LCAPPS.hidden&&$$('a[href]',$('#lcList')||LCAPPS).length>0}
+if(LC){
+ LC.addEventListener('submit',function(){var v=String((LC.code||{}).value||'').replace(/[\s-]/g,'').toUpperCase();if(/^E[A-Z0-9]{7}$/.test(v))lpend=v},true);
+ if(LCAPPS)new MutationObserver(function(){if(lpend&&lcOk()){LSES={c:lpend,at:Date.now()};ss('kclLearn',JSON.stringify(LSES));lpend=null;lauto=false;getTicket('l')}}).observe(LCAPPS,{attributes:true,childList:true,subtree:true});
+ var LCMSG=$('#lcMsg');if(LCMSG)new MutationObserver(function(){var t=(LCMSG.textContent||'').trim();if(t&&lpend&&lauto&&!/중입니다|확인하고|잠시|…/.test(t)&&!lcOk()){ss('kclLearn',null);LSES=null;lpend=null;lauto=false}}).observe(LCMSG,{childList:true,characterData:true,subtree:true});
+}
+function lcAuto(){if(!LC||!LSES||!LSES.c)return;if(Date.now()-(+LSES.at||0)>12*3600e3){ss('kclLearn',null);LSES=null;return}if(lcOk()){getTicket('l');return}var i=LC.code;if(!i)return;i.value=LSES.c;lpend=LSES.c;lauto=true;try{LC.requestSubmit?LC.requestSubmit():$('button[type=submit]',LC).click()}catch(e){}}
+function appsList(){return ICLIST?$$('a[href]',ICLIST).map(function(a){return {n:(($('b',a)||a).textContent||'').trim(),u:a.getAttribute('href')}}):[]}
+function norm(s){return String(s||'').replace(/[\s·()（）\-]/g,'')}
+function findApp(name){var n=norm(name),L=appsList();for(var i=0;i<L.length;i++){var m=norm(L[i].n);if(m&&(m===n||m.indexOf(n)>=0||n.indexOf(m)>=0))return L[i]}return null}
+function okNow(){return ICAPPS&&!ICAPPS.hidden&&appsList().length>0}
+var STAT=null;
+function paint(){
+ var on=!!code()&&okNow();
+ KH.classList.toggle('kpg-instr-on',on);KH.classList.toggle('kpg-instr-t',on&&kind()==='T');
+ if(!STAT&&IC){STAT=el('div','kpg-stat');IC.parentElement.insertBefore(STAT,IC)}
+ if(STAT){STAT.style.display=on?'':'none';if(on){var head=($('#icHead')||{}).textContent||'';STAT.innerHTML='<b>✓ '+(kind()==='M'?'이용 코드':'강사 코드')+'로 열려 있어요</b><span>'+esc(head)+'</span><span class="s">이 창을 닫기 전까지 코드를 다시 넣지 않아도 됩니다.</span><button type="button" class="kbtn">코드 지우기</button>';$('button',STAT).onclick=signOut}}
+ if(on){
+  if(kind()==='T'){
+   fill('#teiLogin',true);fill('#lhLogin',true);
+   var cr=$('#crForm [name=code]');if(cr&&!cr.value)cr.value=code();
+  }
+  $$('#kcl-org .card').forEach(function(c){var h=$('h4',c),a=$('a.open',c);if(!h||!a)return;var ap=findApp(h.textContent);if(ap){a.setAttribute('href',ap.u);a.setAttribute('target','_blank');a.setAttribute('rel','noopener');a.textContent='바로 열기 →';a.__kpgApp=1}});
+  getTicket('i');
+ }
+}
+function fill(sel,submit){var f=$(sel);if(!f||f.__kpg)return;var i=$('[name=code]',f);if(!i)return;i.value=code();f.__kpg=1;f.classList.add('kpg-auto');if(submit)try{f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}catch(e){}}
+function signOut(){ss('kclInstr',null);ss('kclMemberCode',null);SES=null;TK.i.t=null;location.hash='kcl-instr';location.reload()}
+if(IC){
+ IC.addEventListener('submit',function(){var v=String((IC.code||{}).value||'').replace(/[\s-]/g,'').toUpperCase();if(/^[TM][A-Z0-9]{11}$/.test(v))pend=v},true);
+ var mo=new MutationObserver(function(){
+  if(pend&&okNow()){SES={c:pend,k:pend.charAt(0),at:Date.now()};ss('kclInstr',JSON.stringify(SES));pend=null;auto=false;paint();resolveWait(true)}
+  else if(okNow()&&code())paint();
+ });
+ if(ICAPPS)mo.observe(ICAPPS,{attributes:true,childList:true,subtree:true});
+ if(ICMSG)new MutationObserver(function(){var t=(ICMSG.textContent||'').trim();if(t&&pend&&!/중입니다|중이에요|확인하고|잠시|…|\.\.\./.test(t)&&!okNow()){if(auto){ss('kclInstr',null);SES=null}pend=null;auto=false;resolveWait(false,t)}}).observe(ICMSG,{childList:true,characterData:true,subtree:true});
+}
+/* 창을 새로 열어도(같은 탭) 다시 넣지 않게 */
+function autoLogin(){if(!IC||!code()||isGuest())return;if(okNow()){paint();return}var i=IC.code;if(!i)return;i.value=code();pend=code();auto=true;try{IC.requestSubmit?IC.requestSubmit():$('button[type=submit]',IC).click()}catch(e){}}
+/* '수업 열기' 강사 코드 창: 열려 있는 강사 코드를 미리 채움 */
+new MutationObserver(function(ms){if(kind()!=='T')return;ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType!==1)return;$$('input',n).concat(n.tagName==='INPUT'?[n]:[]).forEach(function(i){var ph=(i.placeholder||'')+(i.getAttribute('aria-label')||'');if(!i.value&&/강사\s*코드|T로 시작/.test(ph)&&!$('#kcl-instr').contains(i))i.value=code()})})})}).observe(document.body,{childList:true,subtree:true});
+
+/* 강사 앱 카드: 코드가 없으면 그 자리에서 한 번만 묻기 */
+var CM=el('div','kpg-pop kpg-code');CM.setAttribute('role','dialog');CM.setAttribute('aria-modal','true');CM.setAttribute('aria-labelledby','kpgCodeT');
+CM.innerHTML='<div class="kpg-popc"><button type="button" class="kpg-x" aria-label="닫기">×</button><span class="kpg-popey">강사 코드 · 이용 코드</span><h3 id="kpgCodeT"></h3><div class="kpg-cbody"></div></div>';
+var waitCb=null;function resolveWait(ok,msg){if(waitCb){var f=waitCb;waitCb=null;f(ok,msg)}}
+function codeAsk(name){
+ var body=$('.kpg-cbody',CM);$('#kpgCodeT',CM).textContent=name+' 열기';
+ if(isGuest()){body.innerHTML='<p>강사용 앱은 로그인한 회원이 강사 코드(T)나 이용 코드(M)로 엽니다. 무료 회원가입 후 로그인해 주세요.</p><a class="kpg-pb p" href="'+JOIN+'">무료 회원가입</a><a class="kpg-pb" href="'+LOGIN+'">로그인</a>';CM.classList.add('on');return}
+ body.innerHTML='<p>코드를 한 번만 넣으면 이 창을 닫기 전까지 강사용 앱과 강의 이력·교육 코드 발급을 다시 묻지 않고 씁니다.</p><form class="kpg-cf"><input name="c" maxlength="16" autocomplete="off" placeholder="강사 코드(T) 또는 이용 코드(M) 12자리" aria-label="강사 코드 또는 이용 코드"><button class="kpg-pb p" type="submit">확인</button></form><p class="kpg-cm" role="status"></p><p class="s">코드가 없으면 <a href="#kcl-instr">강사 코드 신청</a>에서 신청합니다.</p>';
+ CM.classList.add('on');var f=$('form',body),m=$('.kpg-cm',body);setTimeout(function(){try{f.c.focus()}catch(e){}},30);
+ f.addEventListener('submit',function(e){e.preventDefault();var v=String(f.c.value||'').replace(/[\s-]/g,'').toUpperCase();if(!/^[TM][A-Z0-9]{11}$/.test(v)){m.textContent='T 또는 M으로 시작하는 12자리 코드를 넣어 주세요.';return}
+  m.textContent='확인하고 있어요…';IC.code.value=v;
+  waitCb=function(ok,msg){if(!ok){m.textContent=msg||'코드를 확인하지 못했어요. 다시 넣어 주세요.';return}
+   var ap=findApp(name);body.innerHTML='<p><b>✓ 코드가 확인됐어요.</b> 이제 강사용 앱을 코드 없이 엽니다.</p>'+(ap?'<a class="kpg-pb p" target="_blank" rel="noopener" href="'+esc(ap.u)+'">'+esc(name)+' 열기 →</a>':'')+'<button type="button" class="kpg-pb kpg-cl">닫기</button>';$('.kpg-cl',body).onclick=function(){CM.classList.remove('on')};var oa=$('a.kpg-pb',body);if(oa)oa.addEventListener('click',function(){setTimeout(function(){CM.classList.remove('on')},200)})};
+  pend=v;try{IC.requestSubmit?IC.requestSubmit():$('button[type=submit]',IC).click()}catch(x){}
+  setTimeout(function(){if(waitCb){resolveWait(false,'응답이 늦어요. 잠시 뒤 다시 눌러 주세요.')}},20000);
+ });
+}
+$('.kpg-x',CM).addEventListener('click',function(){CM.classList.remove('on')});
+CM.addEventListener('click',function(e){if(e.target===CM)CM.classList.remove('on');var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)CM.classList.remove('on')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')CM.classList.remove('on')});
+document.addEventListener('click',function(ev){
+ var a=ev.target&&ev.target.closest?ev.target.closest('#kcl-org a.open'):null;if(!a||a.__kpgApp)return;
+ var c=a.closest('.card'),h=c&&$('h4',c);if(!h)return;ev.preventDefault();ev.stopPropagation();codeAsk(h.textContent.trim());
+},true);
+
+/* ---------- 6. 처음 사용 안내 (기존 KCLTour 와 같은 모양) ---------- */
+var TOUR=(function(){
+ var cur=null;
+ function vis(e){if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
+ function qv(sel){var L=$$(sel);for(var i=0;i<L.length;i++)if(vis(L[i]))return L[i];return null}
+ function close(done){if(!cur)return;['dim','hole','box'].forEach(function(n){cur[n]&&cur[n].remove()});document.removeEventListener('keydown',cur.key);window.removeEventListener('resize',cur.place);cur=null}
+ function run(key,steps,force){
+  try{if(!force&&localStorage.getItem('kclTour:'+key)==='1')return}catch(e){}
+  close();steps=steps.filter(function(s){return !s.sel||qv(s.sel)||s.must});if(!steps.length)return;
+  var i=0,dim=el('div','kt-dim'),hole=el('div','kt-hole'),box=el('div','kt-box');box.setAttribute('role','dialog');box.setAttribute('aria-live','polite');
+  document.body.appendChild(dim);document.body.appendChild(hole);document.body.appendChild(box);
+  function mark(){try{localStorage.setItem('kclTour:'+key,'1')}catch(e){}}
+  function place(){var s=steps[i],t=s.sel&&qv(s.sel);if(t&&vis(t)){var r=t.getBoundingClientRect();hole.style.display='';dim.style.background='transparent';hole.style.left=(r.left-6)+'px';hole.style.top=(r.top-6)+'px';hole.style.width=(r.width+12)+'px';hole.style.height=(Math.min(r.height,innerHeight*0.6)+12)+'px';var bw=Math.min(340,innerWidth-24),below=r.bottom+14,bh=box.offsetHeight||180;box.style.left=Math.max(12,Math.min(r.left,innerWidth-bw-12))+'px';box.style.top=(below+bh<innerHeight?below:Math.max(12,r.top-bh-14))+'px';box.style.transform=''}else{hole.style.display='none';dim.style.background='';box.style.left='50%';box.style.top='50%';box.style.transform='translate(-50%,-50%)'}}
+  function draw(){var s=steps[i],t=s.sel&&qv(s.sel);if(t&&vis(t)){var r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-40)window.scrollTo({top:Math.max(0,scrollY+r.top-110)})}
+   box.innerHTML='<div class="kt-step">처음 사용 안내 '+(i+1)+' / '+steps.length+'</div><div class="kt-dots">'+steps.map(function(x,j){return '<i'+(j===i?' class="on"':'')+'></i>'}).join('')+'</div><p class="kt-t">'+esc(s.title)+'</p><p class="kt-x">'+esc(s.text)+'</p><div class="kt-row"><button type="button" class="kt-skip">안내 건너뛰기</button>'+(i?'<button type="button" class="kt-b kt-pv">이전</button>':'')+'<button type="button" class="kt-b p kt-nx">'+(i<steps.length-1?'다음':'시작하기')+'</button></div>';
+   $('.kt-skip',box).onclick=function(){mark();close()};var pv=$('.kt-pv',box);if(pv)pv.onclick=function(){i--;draw()};$('.kt-nx',box).onclick=function(){if(i<steps.length-1){i++;draw()}else{mark();close()}};
+   setTimeout(place,60);try{$('.kt-nx',box).focus()}catch(e){}}
+  var key2=function(e){if(e.key==='Escape'){mark();close()}};document.addEventListener('keydown',key2);window.addEventListener('resize',place);
+  cur={dim:dim,hole:hole,box:box,key:key2,place:place};draw();
+ }
+ return {run:run};
+})();
+var TOURS={
+ home:[
+  {sel:'.kpg-slider',title:'KCL 허브에 오신 걸 환영해요',text:'이 사이트에서 할 수 있는 일을 5초마다 넘겨 보여 줍니다. 슬라이드를 누르면 자세한 안내로 이어집니다.'},
+  {sel:'.kpg-audg',title:'나에게 맞는 길 고르기',text:'교육생, 시민·회원, 강사, 기관 담당자 가운데 하나를 고르면 그에 맞는 웹앱과 안내만 보여 드립니다.'},
+  {sel:'.kpg-nav',title:'메뉴는 한 화면씩',text:'웹앱, 수업·강사 코드, 교육·강사양성, 권역 본부, 이용 안내, 가격 안내, 문의를 누르면 그 내용만 한 화면에 열립니다.'},
+  {sel:'#doz_header_wrap',title:'가입·로그인·로그아웃',text:'무료 회원가입 후 로그인하면 체험 앱 7개를 바로 씁니다. 로그인한 뒤에는 같은 자리에 로그아웃 버튼이 나옵니다.'},
+  {sel:'.kpg-help',title:'안내 다시 보기',text:'이 안내는 처음 한 번만 나옵니다. 다시 보려면 오른쪽 아래 \'사용법\' 버튼을 누르세요.'}
+ ],
+ apps:[
+  {sel:'.kpg-tabs',title:'대상별로 골라 보기',text:'회원 체험, 수업 코드, 강사 코드, 기관·기업 문의 가운데 해당하는 탭만 보면 됩니다. 이름으로 찾으려면 \'검색으로 찾기\'를 누르세요.'},
+  {sel:'#kcl-apps .kuse',title:'카드의 사용법',text:'카드마다 \'사용법\'을 펼치면 무엇부터 하면 되는지 나옵니다. 앱은 새 창에서 열리고, 처음 열면 앱 안에서도 사용 안내가 나옵니다.'}
+ ],
+ 'class':[
+  {sel:'#kcl-class .gcard',title:'수업 열기·참여',text:'진행자는 \'수업 열기\'로 조 코드와 입장 QR을 만들고, 교육생은 QR이나 조 코드로 들어옵니다.'},
+  {sel:'#kcl-learn',title:'교육생은 교육 코드',text:'강사에게 받은 교육 코드(E로 시작)를 넣으면 그 수업의 앱이 열립니다. 12시간 동안 쓸 수 있습니다.'},
+  {sel:'#icForm',title:'강사는 코드를 한 번만',text:'강사 코드(T)나 이용 코드(M)를 여기에 한 번 넣으면, 이 창을 닫기 전까지 강사용 앱, 교육 코드 발급, 강의 이력, 경력증명서에서 다시 묻지 않습니다.'}
+ ]
+};
+function pageTour(k){var s=TOURS[k];if(!s)return;setTimeout(function(){if(CUR===k)TOUR.run('hub-'+k+'-v1',s,false)},k==='home'?900:500)}
+var HELP=el('button','kpg-help','? 사용법');HELP.type='button';HELP.setAttribute('aria-label','이 화면 사용법 다시 보기');
+HELP.addEventListener('click',function(){var s=TOURS[CUR]||TOURS.home;if(!TOURS[CUR]&&CUR!=='home'){TOUR.run('hub-x',[{title:'이 화면 사용법',text:'위쪽 메뉴 띠에서 다른 화면으로 옮겨 갈 수 있습니다. 홈으로 가면 처음 사용 안내를 다시 볼 수 있습니다.'}],true);return}TOUR.run('hub-'+(TOURS[CUR]?CUR:'home')+'-v1',s,true)});
+
+/* ---------- 7. 조립 ---------- */
+var band2=kids[1]||kids[0];KH.insertBefore(NAV,band2.nextSibling);
+KH.insertBefore(HOME,HERO||NAV.nextSibling);kids=[].slice.call(KH.children);
+if(HERO)HERO.style.display='none';if(PATHS)PATHS.setAttribute('data-kpg-old','1');
+document.body.appendChild(POP);document.body.appendChild(CM);document.body.appendChild(HELP);
+KH.classList.add('kpg-on');
+var startId=hashId(location.hash);
+if(!go(startId||null,false))go(null,false);
+hookSearch();setTimeout(hookSearch,1500);
+stickNav();window.addEventListener('scroll',function(){if(!stickNav.t)stickNav.t=setTimeout(function(){stickNav.t=0;stickNav()},120)},{passive:true});window.addEventListener('resize',stickNav);
+setTimeout(autoLogin,1600);setTimeout(lcAuto,1800);
+})();
