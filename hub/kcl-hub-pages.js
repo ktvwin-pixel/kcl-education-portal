@@ -428,6 +428,7 @@ var ASK={'기관 연간 이용권(라이트)':1,'기관 교육 패키지':1,'맞
 var ORG=/^(기관|진행자|이용권 1회|기간 이용권)/;
 function shopUrl(i){return '/shop_view/?idx='+i}
 function hookPrice(){
+ ['kcl-course','kcl-guide','kcl-ways','kcl-class','kcl-region'].forEach(function(id){var S=document.getElementById(id);if(!S||S.__kvat2)return;S.__kvat2=1;var w=document.createTreeWalker(S,NodeFilter.SHOW_TEXT,null),n,L=[];while(n=w.nextNode())L.push(n);L.forEach(function(t){var v=t.nodeValue;if(!/(450,000|180,000)원/.test(v))return;t.nodeValue=v.replace(/(450,000|180,000)원(?!\s*\(?\s*부가세)/g,'$1원(부가세 별도)')})});
  (function(){var sec=$('#kcl-price');if(!sec||$('.kpg-cw',sec))return;var first=$('.kp-c',sec);if(!first)return;var box=el('div','kpg-cw','<strong>맞춤형 소통 웹앱 제작 안내</strong><span>기관 연간 이용권 고객과 기업 고객에게는 기본형 맞춤형 소통 웹앱을 만들어 드립니다. 입금이 확인되면 업무 담당자와 연락해 기본 방향을 정한 뒤 제작을 진행합니다. 기업 고객은 견적 문의로 신청해 주세요.</span>');var host=first.parentNode;host.parentNode.insertBefore(box,host)})();
  $$('#kcl-price .kp-c').forEach(function(c){if(c.__kcw)return;var t=(($('.kp-h strong',c)||{}).textContent||'').trim();if(/^기관 연간 이용권/.test(t)){c.__kcw=1;var h=$('.kp-h',c);if(h)h.insertAdjacentElement('afterend',el('div','kpg-cwtag','맞춤형 소통 웹앱 기본형 제작 포함'))}});
  $$('#kcl-price p').forEach(function(p){if(p.__kvat)return;if(/기관 항목은 부가세 별도입니다/.test(p.textContent)){p.__kvat=1;p.innerHTML=p.innerHTML.replace('기관 항목은 부가세 별도입니다','기관 항목과 강사 과정은 부가세 별도입니다')}});
