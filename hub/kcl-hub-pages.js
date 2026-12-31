@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231x';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231y';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -428,6 +428,7 @@ var ASK={'기관 연간 이용권(라이트)':1,'기관 교육 패키지':1,'맞
 var ORG=/^(기관|진행자|이용권 1회|기간 이용권)/;
 function shopUrl(i){return '/shop_view/?idx='+i}
 function hookPrice(){
+ (function(){var sec=$('#kcl-price');if(!sec||$('.kpg-prepay',sec))return;var first=$('.kp-c',sec);if(!first)return;var box=el('div','kpg-prepay','<strong>결제 전 꼭 확인해 주세요</strong><ul><li>이용권은 디지털콘텐츠입니다. 이용 코드를 받아 이용을 시작한 뒤에는 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항에 따라 청약철회가 제한되며, 이용하지 않은 부분은 철회할 수 있습니다.</li><li>결제 전에 무료 회원 체험 웹앱으로 콘텐츠를 먼저 확인할 수 있습니다.</li><li>콘텐츠의 복제·배포·화면 캡처 공유와 이용 코드 공유는 이용약관 제13조·제14조에 따라 금지되며, 계약 범위를 넘어 쓰면 제8조에 따라 이용이 중지될 수 있습니다.</li></ul><p>취소·환불 기준은 <a href="#kcl-ways">이용 안내</a>와 <a href="/?mode=policy">이용약관 제11조</a>에 있습니다.</p>');var host=first.parentNode;host.parentNode.insertBefore(box,host)})();
  (function(){var W=document.getElementById('kcl-ways')||document.getElementById('kcl-guide');if(!W||$('.kpg-refund',W))return;var box=el('div','kpg-refund','<h3>취소·환불 안내</h3><ul>'+
   '<li><b>개인 이용권:</b> 계약 내용 안내를 받은 날부터 7일 안에 청약을 철회할 수 있습니다. 이용 코드를 받아 이용을 시작한 뒤에는 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항에 따라 철회가 제한되며, 이용하지 않은 부분은 철회할 수 있습니다.</li>'+
   '<li><b>맞춤 제작물:</b> 주문에 따라 따로 만드는 제작물은 제작을 시작한 뒤에는 철회가 제한됩니다.</li>'+
