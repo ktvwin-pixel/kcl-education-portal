@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231a';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231b';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -116,13 +116,13 @@ var sh='<section class="kpg-slider" aria-roledescription="carousel" aria-label="
  '</div><button type="button" class="kpg-arr prev" aria-label="이전 슬라이드">‹</button><button type="button" class="kpg-arr next" aria-label="다음 슬라이드">›</button>'+
  '<div class="kpg-ctl"><div class="kpg-dots">'+SL.map(function(s,i){return '<button type="button" aria-label="'+(i+1)+'번째 슬라이드"'+(i?'':' aria-current="true"')+'></button>'}).join('')+'</div><button type="button" class="kpg-pause" aria-label="슬라이드 멈춤">❚❚</button></div></section>';
 var AUD=[
- {k:'learn',ico:'🎓',t:'수업에 참여한 교육생',x:'강사에게 받은 교육 코드(E)로 그 수업의 앱만 엽니다.',go:'kcl-learn',b:'교육 코드 넣기'},
- {k:'free',ico:'🙋',t:'시민·학생·대원',x:'무료 회원가입 후 체험 앱 7개를 바로 씁니다.',go:'kcl-free',b:'체험 앱 보기'},
- {k:'instr',ico:'🧑‍🏫',t:'강사·이용 기관 담당자',x:'강사 코드(T)나 이용 코드(M)를 한 번 넣고 대표 앱 6개를 씁니다.',go:'kcl-instr',b:'강사 코드로 시작'},
- {k:'org',ico:'🏢',t:'기관·기업 담당자',x:'기관 교육, 맞춤 과정, 견적을 문의합니다.',go:'kcl-course',b:'교육·견적 보기'}
+ {k:'learn',t:'수업에 참여한 교육생',x:'강사에게 받은 교육 코드(E)로 그 수업의 앱만 엽니다.',go:'kcl-learn',b:'교육 코드 넣기'},
+ {k:'free',t:'시민·학생·대원',x:'무료 회원가입 후 체험 앱 7개를 바로 씁니다.',go:'kcl-free',b:'체험 앱 보기'},
+ {k:'instr',t:'강사·이용 기관 담당자',x:'강사 코드(T)나 이용 코드(M)를 한 번 넣고 대표 앱 6개를 씁니다.',go:'kcl-instr',b:'강사 코드로 시작'},
+ {k:'org',t:'기관·기업 담당자',x:'기관 교육, 맞춤 과정, 견적을 문의합니다.',go:'kcl-course',b:'교육·견적 보기'}
 ];
 sh+='<section class="kpg-aud band"><div class="wrap"><span class="eyebrow">어디서 시작할까요</span><h2>나에게 맞는 길을 고르세요</h2><p class="lead">고른 길에 필요한 웹앱과 안내만 보여 드립니다.</p><div class="kpg-audg">'+
- AUD.map(function(a){return '<a class="kpg-audc" href="#'+a.go+'" data-aud="'+a.k+'"><span class="ico" aria-hidden="true">'+a.ico+'</span><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><em>'+esc(a.b)+' →</em></a>'}).join('')+
+ AUD.map(function(a){return '<a class="kpg-audc" href="#'+a.go+'" data-aud="'+a.k+'"><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><em>'+esc(a.b)+' →</em></a>'}).join('')+
  '</div><div class="kpg-more"><a href="#kcl-apps">전체 웹앱</a><a href="#kcl-course">교육·강사양성</a><a href="#kcl-region">권역 본부</a><a href="#kcl-guide">이용 안내</a><a href="#kcl-price">가격 안내</a><a href="#kcl-contact">문의</a></div></div></section>';
 HOME.innerHTML=sh;
 $$('.kpg-audc',HOME).forEach(function(a){a.addEventListener('click',function(){ls('kclAud',a.getAttribute('data-aud'))},true)});
