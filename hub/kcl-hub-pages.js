@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231e';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231r';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -28,6 +28,7 @@ var PAGES=[
  {k:'apps',t:'웹앱',ids:['kcl-apps','kcl-find']},
  {k:'class',t:'수업·강사 코드',ids:['kcl-class']},
  {k:'course',t:'교육·강사양성',ids:['kcl-course','kcl-teamedu']},
+ {k:'room',t:'나의 강의실',ids:['kcl-classroom']},
  {k:'region',t:'권역 본부',ids:['kcl-region']},
  {k:'price',t:'가격 안내',ids:['kcl-price']},
  {k:'contact',t:'문의',ids:['kcl-ai','kcl-contact']},
@@ -312,6 +313,7 @@ var TOURS={
   {sel:'.kpg-nav a[data-k="apps"]',pre:navTo('apps'),title:'웹앱',text:'사이트의 모든 웹앱을 대상별 탭으로 나눠 보여 줍니다. 회원은 체험 앱 7개를 무료로 쓰고, 강사 코드나 이용 코드가 있으면 강사용 대표 앱 6개를 씁니다. 앱은 새 창에서 열립니다.'},
   {sel:'.kpg-nav a[data-k="class"]',pre:navTo('class'),title:'수업·강사 코드',text:'진행자는 수업을 열어 조 코드와 입장 QR을 만들고, 교육생은 강사에게 받은 교육 코드로 그 수업의 앱을 엽니다. 강사 코드는 여기에서 한 번만 넣으면 창을 닫기 전까지 다시 묻지 않습니다.'},
   {sel:'.kpg-nav a[data-k="course"]',pre:navTo('course'),title:'교육·강사양성',text:'기관 교육 패키지와 강사양성 과정(16시간)의 내용, 수료 기준, 신청 방법을 봅니다.'},
+  {sel:'.kpg-nav a[data-k="room"]',pre:navTo('room'),title:'나의 강의실',text:'신청해 승인받은 교육 과정을 듣는 곳입니다. 로그인한 뒤 입장 확인 메일을 받아 링크를 열면 강의실로 들어갑니다.'},
   {sel:'.kpg-nav a[data-k="region"]',pre:navTo('region'),title:'권역 본부',text:'전국 7개 권역 운영본부를 안내합니다. 우리 권역을 고르면 그 본부가 운영하는 교육 일정을 보고 신청할 수 있습니다.'},
   {sel:'.kpg-nav a[data-k="price"]',pre:navTo('price'),title:'가격 안내',text:'기관, 강사, 맞춤 제작, 개인 회원별 가격을 봅니다. 칸마다 장단점을 펼쳐 볼 수 있고, 결제할 수 있는 항목은 버튼을 눌러 결제 화면으로 갑니다.'},
   {sel:'.kpg-nav a[data-k="contact"]',pre:navTo('contact'),title:'문의',text:'기관 AI 활용 전략 상담 신청과 교육·견적 문의 양식이 있습니다. 남긴 문의는 담당자가 확인한 뒤 연락드립니다.'},
@@ -403,14 +405,69 @@ function hookPrice(){
  });
 }
 
+
+/* ---------- 11. 나의 강의실 (2026-12-31): 허브 회원 → 확인 메일 → 1회 입장권 → 강의실 사이트 ---------- */
+var ROOM='https://kcl-first-response-pilot.safellee.chatgpt.site',ROOMAUD=ROOM;
+var ROOMPROOF=(function(){var h=String(location.hash||''),m=h.match(/^#kclconfirm=([a-f0-9]{64})$/);if(!/^#kclconfirm=/.test(h))return '';try{history.replaceState(history.state,'',location.pathname+location.search+'#kcl-classroom')}catch(e){}return m?m[1]:'bad'})();
+function roomMe(){if(window.__kclMeP)return window.__kclMeP;window.__kclMeP=fetch('/dialog/join.cm',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest'},body:'back_url='}).then(function(r){return r.text()}).then(function(t){var d=new DOMParser().parseFromString(t,'text/html');function v(n){var e=d.querySelector('[name="'+n+'"]');return e?String(e.value||'').trim():''}var o={email:v('uid'),name:v('name'),org:v('join_form_66751')};window.__kclMe=o;return o}).catch(function(){return {}});return window.__kclMeP}
+function roomPass(email){
+ try{var c=JSON.parse(ls('kcl_mp')||'null');if(c&&c.p&&c.u>Date.now()+120000)return Promise.resolve(c.p)}catch(e){}
+ return post({action:'member_pass',email:email}).then(function(j){if(j&&j.ok&&j.pass){ls('kcl_mp',JSON.stringify({p:j.pass,u:j.until}));return j.pass}throw Error((j&&j.error)||'busy')});
+}
+function roomWho(){return roomMe().then(function(o){var em=String(o&&o.email||'').trim().toLowerCase();if(em.indexOf('@')<1)throw Error('identity');return roomPass(em).then(function(p){return {email:em,pass:p}})})}
+var ROOMERR={identity:'KCL 허브 회원으로 확인되지 않았어요. 가입한 계정으로 로그인했는지 확인해 주세요.',member:'KCL 허브 회원으로 확인되지 않았어요. 가입한 계정으로 로그인했는지 확인해 주세요.',limit:'확인 메일을 짧은 시간에 여러 번 요청했어요. 조금 뒤 다시 시도해 주세요.',expired:'확인 링크가 만료됐거나 이미 쓴 링크예요. 아래에서 확인 메일을 다시 받아 주세요.',busy:'지금 확인이 몰려 있어요. 잠시 뒤 다시 시도해 주세요.',bad:'확인 링크 모양이 올바르지 않아요. 메일의 링크를 그대로 열어 주세요.'};
+function roomMsg(t,ok){var m=document.getElementById('kpgRoomMsg');if(!m)return;m.textContent=t;m.className='kpg-rmsg'+(ok?' ok':' err');m.hidden=!t}
+var ROOMSEC=el('section','kpg-room');ROOMSEC.id='kcl-classroom';ROOMSEC.setAttribute('aria-labelledby','kpgRoomT');
+function roomPaint(){
+ var guest=isGuest();
+ ROOMSEC.innerHTML='<span class="kpg-ey">수강생 전용</span><h2 id="kpgRoomT">나의 강의실</h2>'+
+  '<p class="kpg-ld">신청해 승인받은 교육 과정의 학습을 이어서 하고, 과제 피드백과 이수 현황을 확인하는 곳입니다. 강의실은 별도 사이트로 열립니다.</p>'+
+  '<ol class="kpg-rsteps"><li>KCL 허브에 가입한 계정으로 로그인합니다.</li><li>아래 버튼으로 입장 확인 메일을 받습니다.</li><li>10분 안에 같은 기기에서 메일의 링크를 열면 강의실로 바로 들어갑니다.</li></ol>'+
+  (guest?'<div class="kpg-rbtns"><a class="kpg-pb p" href="'+LOGIN+'">로그인하고 입장하기 →</a><a class="kpg-pb" href="'+JOIN+'">무료 회원 가입</a></div>'
+        :'<div class="kpg-rbtns"><button type="button" class="kpg-pb p" id="kpgRoomMail">입장 확인 메일 받기</button></div>')+
+  '<p class="kpg-rmsg" id="kpgRoomMsg" role="status" hidden></p>'+
+  '<p class="kpg-rsub">새 과정 신청은 <a href="#kcl-course">교육·강사양성</a>에서 합니다. 예전에 받은 이메일·이용코드로 들어가려면 <a href="'+ROOM+'/" target="_blank" rel="noopener">강의실 사이트</a>에서 \'기존 이메일·이용코드로 입장\'을 누르세요.</p>';
+ var b=document.getElementById('kpgRoomMail');if(b&&ROOMSEC.contains(b))b.addEventListener('click',roomAsk);
+ else{var b2=ROOMSEC.querySelector('#kpgRoomMail');if(b2)b2.addEventListener('click',roomAsk)}
+}
+function roomAsk(){
+ var b=ROOMSEC.querySelector('#kpgRoomMail');if(b){b.disabled=true;b.textContent='확인 중…'}roomMsg('',true);
+ roomWho().then(function(w){return post({action:'classroom_link_request',audience:ROOMAUD,email:w.email,pass:w.pass,consent:'send'}).then(function(j){
+  if(j&&j.ok){roomMsg(w.email+' 으로 입장 확인 메일을 보냈어요. 10분 안에 이 기기에서 메일의 링크를 열어 주세요.',true)}
+  else{if(j&&j.error==='identity')ls('kcl_mp',null);roomMsg(ROOMERR[(j&&j.error)||'busy']||ROOMERR.busy,false)}
+ })}).catch(function(e){roomMsg(ROOMERR[e.message]||ROOMERR.busy,false)}).then(function(){if(b){b.disabled=false;b.textContent='입장 확인 메일 받기'}});
+}
+function roomEnter(proof){
+ if(proof==='bad'){roomMsg(ROOMERR.bad,false);return}
+ if(isGuest()){ss('kclRoomProof',JSON.stringify({p:proof,u:Date.now()+600000}));roomMsg('로그인하면 강의실로 이어서 들어갑니다. 메일을 요청한 계정으로 로그인해 주세요.',true);return}
+ roomMsg('강의실 입장을 확인하고 있어요…',true);
+ roomWho().then(function(w){return post({action:'classroom_ticket_issue',audience:ROOMAUD,email:w.email,pass:w.pass,proof:proof})}).then(function(j){
+  if(j&&j.ok&&/^[A-Za-z0-9]{64}$/.test(j.ticket||'')){roomMsg('확인됐어요. 강의실로 이동합니다.',true);location.assign(ROOM+'/#kclclass='+j.ticket);return}
+  roomMsg(ROOMERR[(j&&j.error)||'busy']||ROOMERR.busy,false);
+ }).catch(function(e){roomMsg(ROOMERR[e.message]||ROOMERR.busy,false)});
+}
+function roomRelink(){
+ /* 예전 '교육센터' 링크(같은 사이트)를 허브 안 '나의 강의실'로 바꿉니다 */
+ $$('a[href^="'+ROOM+'"]',KH).forEach(function(a){if(a.__kroom||ROOMSEC.contains(a))return;a.__kroom=1;
+  var box=a.closest('[id]'),id=box&&box.id;
+  a.setAttribute('href',id==='kcl-contact'?'#kcl-course':'#kcl-classroom');a.removeAttribute('target');a.removeAttribute('rel');
+  if(a.classList.contains('fcard')){var b=$('b',a),d=$('.fd',a),s=$('.ff strong',a),tg=$('.ff .tag',a);if(b)b.textContent='나의 강의실';if(d)d.textContent='승인받은 교육 과정의 학습, 과제 피드백, 이수 현황';if(s)s.textContent='나의 강의실 열기 →';if(tg)tg.textContent='수강생'}
+  else if(id==='kcl-contact'){a.textContent='교육 과정 신청 안내'}
+  else if(id==='kcl-course'){a.textContent='나의 강의실에서 수강하기 →';var q=$$('p,span,small,div',box).filter(function(x){return x.children.length===0&&/수강 진도와 과제, 수료 확인을 교육센터에서 합니다/.test(x.textContent)})[0];if(q)q.textContent='승인받은 과정의 학습 진도, 과제 피드백, 이수 현황은 나의 강의실에서 봅니다.'}
+  else{a.textContent='나의 강의실 →'}
+ });
+}
+roomPaint();
+
 /* ---------- 7. 조립 ---------- */
 var band2=kids[1]||kids[0];NAVSP=el('div','kpg-navsp');NAVSP.setAttribute('aria-hidden','true');KH.insertBefore(NAVSP,band2.nextSibling);NAV.classList.add('kpg-fix');try{NAV.style.fontFamily=getComputedStyle(KH).fontFamily}catch(e){}document.body.appendChild(NAV);
-KH.insertBefore(HOME,HERO||NAVSP.nextSibling);KH.insertBefore(LINKSEC,LEGAL||null);kids=[].slice.call(KH.children);
+KH.insertBefore(HOME,HERO||NAVSP.nextSibling);KH.insertBefore(LINKSEC,LEGAL||null);KH.insertBefore(ROOMSEC,document.getElementById('kcl-region')||LINKSEC);roomRelink();setTimeout(roomRelink,1500);kids=[].slice.call(KH.children);
 if(HERO)HERO.style.display='none';if(PATHS)PATHS.setAttribute('data-kpg-old','1');
 document.body.appendChild(POP);document.body.appendChild(CM);document.body.appendChild(HELP);
 KH.classList.add('kpg-on');
 var startId=hashId(location.hash);if(!startId){var mk=(location.search.match(/[?&]kpg=(\w+)/)||[])[1];var mp=PAGES.filter(function(x){return x.k===mk})[0];if(mp)startId=mp.ids[0]||''}
 if(!go(startId||null,false))go(null,false);
+(function(){var pr=ROOMPROOF;if(!pr&&!isGuest()){try{var x=JSON.parse(ss('kclRoomProof')||'null');if(x&&x.u>Date.now()){pr=x.p;go('kcl-classroom')}}catch(e){}ss('kclRoomProof',null)}if(pr)setTimeout(function(){roomEnter(pr)},300)})();
 hookSearch();setTimeout(hookSearch,1500);
 stickNav();setTimeout(stickNav,800);window.addEventListener('scroll',function(){if(stickNav.r)return;stickNav.r=requestAnimationFrame(function(){stickNav.r=0;stickNav()})},{passive:true});window.addEventListener('resize',stickNav);
 setTimeout(autoLogin,1600);setTimeout(lcAuto,1800);

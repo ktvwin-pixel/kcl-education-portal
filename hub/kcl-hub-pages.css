@@ -118,3 +118,16 @@
 .kpg-cw{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#eef5ff;border:1px solid #c9dcf7;color:#1c2a44;font-size:14px;line-height:1.6}
 .kpg-cw strong{display:block;font-size:15px;margin-bottom:4px;color:#123a7a}
 .kpg-cwtag{display:inline-block;margin:6px 0 2px;padding:3px 9px;border-radius:999px;background:#e7f0ff;color:#1b4f9c;font-size:12px;font-weight:600}
+/* 나의 강의실 (2026-12-31) */
+.kpg-room{max-width:1200px;margin:0 auto;padding:48px 20px 56px;box-sizing:border-box}
+.kpg-room .kpg-ey{display:block;color:#1f9e8a}
+.kpg-room h2{margin:0 0 6px;font-size:28px;color:#10233E}
+.kpg-rsteps{margin:0 0 20px;padding:18px 18px 18px 38px;background:#fff;border:1px solid #dce3ea;border-radius:14px;color:#3d4b5c;font-size:15px;line-height:1.7}
+.kpg-rbtns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.kpg-rbtns .kpg-pb{display:inline-block;width:auto;margin:0}
+.kpg-rbtns .kpg-pb[disabled]{opacity:.6;cursor:default}
+.kpg-rmsg{margin:0 0 14px;padding:12px 14px;border-radius:10px;font-size:15px;line-height:1.5}
+.kpg-rmsg.ok{background:#e9f7f3;color:#0f5f52}
+.kpg-rmsg.err{background:#fdeeee;color:#9b1c1c}
+.kpg-rsub{margin:0;color:#5b6b7c;font-size:14px;line-height:1.6}
+.kpg-rsub a{color:#292C75;font-weight:700}
