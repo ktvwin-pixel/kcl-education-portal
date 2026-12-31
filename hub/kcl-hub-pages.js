@@ -83,6 +83,8 @@ function hashId(h){h=String(h||'').replace(/^.*#/,'');try{h=decodeURIComponent(h
 /* 기존 회원 안내 팝업이 클릭을 먼저 막아도 화면은 바꿔 둡니다(팝업에서 '둘러보기'를 누르면 그 화면이 보이게). */
 window.addEventListener('click',function(ev){
  var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;if(!a)return;
+ var nk=a.closest('.kpg-nav')&&a.getAttribute('data-k');
+ if(nk){ev.preventDefault();ev.__kpgDone=1;var np=PAGES.filter(function(x){return x.k===nk})[0];if(np)go(np.ids[0]||null);return}
  if(a.closest('.kpg-slider')||a.closest('.kpg-nav')||(a.matches('#kcl-org a.open')&&!a.__kpgApp))return;
  var h=a.getAttribute('href')||'';if(!/^(\/|\/index)?#/.test(h))return;
  if(a.target&&a.target!=='_self')return;
@@ -98,7 +100,7 @@ function hookSearch(){$$('input[aria-label="웹앱 검색"]').forEach(function(i
 /* ---------- 2. 메뉴 띠 ---------- */
 NAV=el('nav','kpg-nav');NAV.setAttribute('aria-label','KCL 허브 메뉴');
 NAV.innerHTML='<div class="kpg-navin">'+PAGES.map(function(p){var first=p.ids[0];return '<a href="'+(first?'#'+first:'/')+'" data-k="'+p.k+'">'+esc(p.t)+'</a>'}).join('')+'</div>';
-$$('a',NAV).forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=a.getAttribute('data-k');var p=PAGES.filter(function(x){return x.k===k})[0];go(p.ids[0]||null)})});
+$$('a',NAV).forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(e.__kpgDone)return;var k=a.getAttribute('data-k');var p=PAGES.filter(function(x){return x.k===k})[0];go(p.ids[0]||null)})});
 
 /* ---------- 3. 홈: 5초 슬라이드 + 대상 고르기 ---------- */
 var SL=[
