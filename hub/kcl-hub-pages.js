@@ -74,11 +74,13 @@ function go(id,push){
  var t=id&&document.getElementById(id);var pids=(PAGES.filter(function(x){return x.k===k})[0]||{ids:[]}).ids;var first=pids[0];
  setTimeout(function(){
   if(t&&id!==first&&id!=='kcl-top'&&!/^kcl-(cls|free|org|biz|find)$/.test(id))window.scrollTo({top:topOf(t),behavior:'auto'});
-  else{var y=0;if(k!=='home'&&NAVSP){y=Math.max(0,NAVSP.getBoundingClientRect().top+scrollY-hdrH())}window.scrollTo({top:y,behavior:'auto'})}
+  else{var y=0;if(k!=='home'&&NAVSP){y=Math.max(0,NAVSP.getBoundingClientRect().top+scrollY-hdrH())}window.scrollTo({top:y,behavior:'auto'});if(k!=='home'){setTimeout(function(){alignTop(k)},120);setTimeout(function(){alignTop(k)},450)}}
   pageTour(k,id);
  },30);
  return true;
 }
+/* 페이지를 바꾼 뒤 그 페이지 첫 칸이 메뉴 띠 바로 아래 오도록 맞춥니다(헤더 높이가 바뀌는 휴대폰 대비) */
+function alignTop(k){if(CUR!==k||!NAV)return;var fs=[].slice.call(KH.children).filter(function(e){return e.id&&e!==HERO&&e.offsetHeight>0})[0];if(!fs)return;var d=fs.getBoundingClientRect().top-NAV.getBoundingClientRect().bottom;if(Math.abs(d)>2)window.scrollBy(0,d)}
 function hashId(h){h=String(h||'').replace(/^.*#/,'');try{h=decodeURIComponent(h)}catch(e){}return /^[A-Za-z][\w-]*$/.test(h)?h:''}
 /* 기존 회원 안내 팝업이 클릭을 먼저 막아도 화면은 바꿔 둡니다(팝업에서 '둘러보기'를 누르면 그 화면이 보이게). */
 window.addEventListener('click',function(ev){
