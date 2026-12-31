@@ -86,7 +86,7 @@ function hashId(h){h=String(h||'').replace(/^.*#/,'');try{h=decodeURIComponent(h
 window.addEventListener('click',function(ev){
  var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;if(!a)return;
  var nk=a.closest('.kpg-nav')&&a.getAttribute('data-k');
- if(nk){ev.preventDefault();ev.__kpgDone=1;var np=PAGES.filter(function(x){return x.k===nk})[0];if(np)go(np.ids[0]||null);return}
+ if(nk){ev.preventDefault();ev.stopImmediatePropagation();ev.__kpgDone=1;/* 메뉴 띠에서는 예전 가입 안내 창을 띄우지 않음(대표님 12-31) */var np=PAGES.filter(function(x){return x.k===nk})[0];if(np)go(np.ids[0]||null);return}
  if(a.closest('.kpg-slider')||a.closest('.kpg-nav')||(a.matches('#kcl-org a.open')&&!a.__kpgApp))return;
  var h=a.getAttribute('href')||'';if(!/^(\/|\/index)?#/.test(h))return;
  if(a.target&&a.target!=='_self')return;
