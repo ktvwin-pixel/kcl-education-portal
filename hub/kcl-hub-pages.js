@@ -422,7 +422,7 @@ function roomPaint(){
  var guest=isGuest();
  ROOMSEC.innerHTML='<span class="kpg-ey">수강생 전용</span><h2 id="kpgRoomT">나의 강의실</h2>'+
   '<p class="kpg-ld">신청해 승인받은 교육 과정의 학습을 이어서 하고, 과제 피드백과 이수 현황을 확인하는 곳입니다. 강의실은 별도 사이트로 열립니다.</p>'+
-  '<ol class="kpg-rsteps"><li>KCL 허브에 가입한 계정으로 로그인합니다.</li><li>아래 버튼으로 입장 확인 메일을 받습니다.</li><li>10분 안에 같은 기기에서 메일의 링크를 열면 강의실로 바로 들어갑니다.</li></ol>'+
+  '<ol class="kpg-rsteps"><li>KCL 허브에 가입한 계정으로 로그인합니다.</li><li>아래 버튼으로 입장 확인 메일을 받습니다.</li><li>10분 안에 KCL 허브에 로그인한 브라우저에서 메일의 링크를 열면 강의실로 바로 들어갑니다.</li></ol>'+
   (guest?'<div class="kpg-rbtns"><a class="kpg-pb p" href="'+LOGIN+'">로그인하고 입장하기 →</a><a class="kpg-pb" href="'+JOIN+'">무료 회원 가입</a></div>'
         :'<div class="kpg-rbtns"><button type="button" class="kpg-pb p" id="kpgRoomMail">입장 확인 메일 받기</button></div>')+
   '<p class="kpg-rmsg" id="kpgRoomMsg" role="status" hidden></p>'+
@@ -433,7 +433,7 @@ function roomPaint(){
 function roomAsk(){
  var b=ROOMSEC.querySelector('#kpgRoomMail');if(b){b.disabled=true;b.textContent='확인 중…'}roomMsg('',true);
  roomWho().then(function(w){return post({action:'classroom_link_request',audience:ROOMAUD,email:w.email,pass:w.pass,consent:'send'}).then(function(j){
-  if(j&&j.ok){roomMsg(w.email+' 으로 입장 확인 메일을 보냈어요. 10분 안에 이 기기에서 메일의 링크를 열어 주세요.',true)}
+  if(j&&j.ok){roomMsg(w.email+' 으로 입장 확인 메일을 보냈어요. 10분 안에 KCL 허브에 로그인한 브라우저에서 메일의 링크를 열어 주세요.',true)}
   else{if(j&&j.error==='identity')ls('kcl_mp',null);roomMsg(ROOMERR[(j&&j.error)||'busy']||ROOMERR.busy,false)}
  })}).catch(function(e){roomMsg(ROOMERR[e.message]||ROOMERR.busy,false)}).then(function(){if(b){b.disabled=false;b.textContent='입장 확인 메일 받기'}});
 }
@@ -458,6 +458,7 @@ function roomRelink(){
  });
 }
 roomPaint();
+window.addEventListener('hashchange',function(){var m=String(location.hash||'').match(/^#kclconfirm=(.*)$/);if(!m)return;var pr=/^[a-f0-9]{64}$/.test(m[1])?m[1]:'bad';try{history.replaceState(history.state,'',location.pathname+location.search+'#kcl-classroom')}catch(e){}go('kcl-classroom',false);setTimeout(function(){roomEnter(pr)},300)});
 
 /* ---------- 7. 조립 ---------- */
 var band2=kids[1]||kids[0];NAVSP=el('div','kpg-navsp');NAVSP.setAttribute('aria-hidden','true');KH.insertBefore(NAVSP,band2.nextSibling);NAV.classList.add('kpg-fix');try{NAV.style.fontFamily=getComputedStyle(KH).fontFamily}catch(e){}document.body.appendChild(NAV);
