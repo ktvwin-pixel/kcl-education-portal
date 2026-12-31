@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231b';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231c';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -44,24 +44,25 @@ function pageOfId(id){
  if(t===HERO||(PATHS&&PATHS.contains(t)))return 'home';
  return null;
 }
-var NAV,HOME,SLIDER,CUR='';
+var NAV,NAVSP,HOME,SLIDER,CUR='';
 function show(k){
  CUR=k;KH.setAttribute('data-kpg',k);
  var p=PAGES.filter(function(x){return x.k===k})[0]||PAGES[0];
  kids.forEach(function(e,i){
-  if(i<2||e===LEGAL||e===NAV){e.style.display='';return}
+  if(i<2||e===LEGAL||e===NAV||e===NAVSP){e.style.display='';return}
   if(e===HOME){e.style.display=k==='home'?'':'none';return}
   if(e===TRUST){e.style.display=k==='home'?'':'none';return}
   e.style.display=p.ids.indexOf(e.id)>=0?'':'none';
  });
  if(FORMSEC)FORMSEC.style.display=k==='contact'?'':'none';
  if(NAV)$$('a',NAV).forEach(function(a){var on=a.getAttribute('data-k')===k;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(NAV){var oa=$('a.on',NAV),ni=$('.kpg-navin',NAV);if(oa&&ni)ni.scrollLeft=Math.max(0,oa.offsetLeft-16)}
  if(k==='apps')appsTab(null);
  document.title=(k==='home'?'':p.t+' · ')+'KOREA CONTENTS LAB';
  if(k==='home')slideStart();else slideStop();
 }
 function hdrH(){var w=document.getElementById('doz_header_wrap');if(!w)return 0;var f=[w].concat([].slice.call(w.querySelectorAll('*'))).filter(function(x){var c=getComputedStyle(x);return (c.position==='fixed'||c.position==='sticky')&&x.offsetHeight>30})[0];if(!f)return 0;var r=f.getBoundingClientRect();return r.top<=1&&r.bottom>0&&r.bottom<200?Math.round(r.bottom):0}
-function stickNav(){if(NAV)NAV.style.top=hdrH()+'px'}
+function stickNav(){if(!NAV)return;NAV.style.top=hdrH()+'px';if(NAVSP)NAVSP.style.height=NAV.offsetHeight+'px'}
 function topOf(e){return e.getBoundingClientRect().top+scrollY-hdrH()-(NAV?NAV.offsetHeight:0)-8}
 function go(id,push){
  var k=id==null?'home':pageOfId(id);if(!k)return false;
@@ -123,7 +124,7 @@ var AUD=[
 ];
 sh+='<section class="kpg-aud band"><div class="wrap"><span class="eyebrow">어디서 시작할까요</span><h2>나에게 맞는 길을 고르세요</h2><p class="lead">고른 길에 필요한 웹앱과 안내만 보여 드립니다.</p><div class="kpg-audg">'+
  AUD.map(function(a){return '<a class="kpg-audc" href="#'+a.go+'" data-aud="'+a.k+'"><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><em>'+esc(a.b)+' →</em></a>'}).join('')+
- '</div><div class="kpg-more"><a href="#kcl-apps">전체 웹앱</a><a href="#kcl-course">교육·강사양성</a><a href="#kcl-region">권역 본부</a><a href="#kcl-guide">이용 안내</a><a href="#kcl-price">가격 안내</a><a href="#kcl-contact">문의</a></div></div></section>';
+ '</div></div></section>';
 HOME.innerHTML=sh;
 $$('.kpg-audc',HOME).forEach(function(a){a.addEventListener('click',function(){ls('kclAud',a.getAttribute('data-aud'))},true)});
 SLIDER=$('.kpg-slider',HOME);
@@ -377,15 +378,15 @@ function hookPrice(){
 }
 
 /* ---------- 7. 조립 ---------- */
-var band2=kids[1]||kids[0];KH.insertBefore(NAV,band2.nextSibling);
-KH.insertBefore(HOME,HERO||NAV.nextSibling);KH.insertBefore(LINKSEC,LEGAL||null);kids=[].slice.call(KH.children);
+var band2=kids[1]||kids[0];NAVSP=el('div','kpg-navsp');NAVSP.setAttribute('aria-hidden','true');KH.insertBefore(NAVSP,band2.nextSibling);NAV.classList.add('kpg-fix');try{NAV.style.fontFamily=getComputedStyle(KH).fontFamily}catch(e){}document.body.appendChild(NAV);
+KH.insertBefore(HOME,HERO||NAVSP.nextSibling);KH.insertBefore(LINKSEC,LEGAL||null);kids=[].slice.call(KH.children);
 if(HERO)HERO.style.display='none';if(PATHS)PATHS.setAttribute('data-kpg-old','1');
 document.body.appendChild(POP);document.body.appendChild(CM);document.body.appendChild(HELP);
 KH.classList.add('kpg-on');
 var startId=hashId(location.hash);
 if(!go(startId||null,false))go(null,false);
 hookSearch();setTimeout(hookSearch,1500);
-stickNav();window.addEventListener('scroll',function(){if(!stickNav.t)stickNav.t=setTimeout(function(){stickNav.t=0;stickNav()},120)},{passive:true});window.addEventListener('resize',stickNav);
+stickNav();setTimeout(stickNav,800);window.addEventListener('scroll',function(){if(stickNav.r)return;stickNav.r=requestAnimationFrame(function(){stickNav.r=0;stickNav()})},{passive:true});window.addEventListener('resize',stickNav);
 setTimeout(autoLogin,1600);setTimeout(lcAuto,1800);
 hookPrice();addLogout();setTimeout(addLogout,1500);
 })();

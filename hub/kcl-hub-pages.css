@@ -1,11 +1,11 @@
 /* KCL 허브 화면 나누기 (2026-12-30) */
-.kclh .kpg-nav{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #dce3ea;box-shadow:0 2px 8px rgba(16,35,62,.05)}
-.kclh .kpg-navin{max-width:1200px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
-.kclh .kpg-navin::-webkit-scrollbar{display:none}
-.kclh .kpg-nav a{flex:0 0 auto;padding:9px 14px;border-radius:999px;color:#10233E;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
-.kclh .kpg-nav a:hover{background:#f5f8fb}
-.kclh .kpg-nav a.on{background:#292C75;color:#fff}
-.kclh .kpg-nav a:focus-visible,.kpg-slider button:focus-visible,.kpg-slide:focus-visible,.kpg-tabs button:focus-visible,.kpg-audc:focus-visible{outline:3px solid #77EDDA;outline-offset:2px}
+.kpg-nav{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #dce3ea;box-shadow:0 2px 8px rgba(16,35,62,.05)}
+.kpg-navin{max-width:1200px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+.kpg-navin::-webkit-scrollbar{display:none}
+.kpg-nav a{flex:0 0 auto;padding:9px 14px;border-radius:999px;color:#10233E;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.kpg-nav a:hover{background:#f5f8fb}
+.kpg-nav a.on{background:#292C75;color:#fff}
+.kpg-nav a:focus-visible,.kpg-slider button:focus-visible,.kpg-slide:focus-visible,.kpg-tabs button:focus-visible,.kpg-audc:focus-visible{outline:3px solid #77EDDA;outline-offset:2px}
 /* 슬라이드 */
 .kpg-slider{position:relative;overflow:hidden;background:#092340;color:#fff;height:clamp(420px,56vw,600px)}
 .kpg-track{position:absolute;inset:0}
@@ -108,3 +108,9 @@
 .kpg-buy .kpg-pb{display:block;width:100%;margin:0;padding:11px 12px;font-size:14px}
 #kcl-price .kp-c.kpg-click{cursor:pointer;transition:border-color .15s,box-shadow .15s}
 #kcl-price .kp-c.kpg-click:hover{border-color:#292C75;box-shadow:0 4px 14px rgba(41,44,117,.12)}
+
+/* 2026-12-31b: 메뉴 띠는 화면 맨 위(헤더 바로 아래)에 늘 고정, 작은 칩 버튼 없앰 */
+.kpg-nav.kpg-fix{position:fixed;left:0;right:0;top:0;z-index:90;background:#fff;border-bottom:1px solid #dce3ea;box-shadow:0 2px 8px rgba(16,35,62,.08);transition:top .12s}
+.kpg-nav.kpg-fix a{-webkit-tap-highlight-color:transparent}
+.kpg-navsp{height:58px}
+.kpg-more{display:none}
