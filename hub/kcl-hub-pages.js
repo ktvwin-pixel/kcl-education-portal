@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231v';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231w';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -526,4 +526,27 @@ hookSearch();setTimeout(hookSearch,1500);
 stickNav();setTimeout(stickNav,800);window.addEventListener('scroll',function(){if(stickNav.r)return;stickNav.r=requestAnimationFrame(function(){stickNav.r=0;stickNav()})},{passive:true});window.addEventListener('resize',stickNav);
 setTimeout(autoLogin,1600);setTimeout(lcAuto,1800);
 hookPrice();addLogout();setTimeout(addLogout,1500);
+/* 복사·캡처 막기 (대표님 12-31): 개인 코드만 복사 허용, 나머지 본문은 선택·복사·끌기·오른쪽 클릭·인쇄를 막고, 캡처 단축키나 창을 떠날 때 화면을 검게 가립니다. */
+(function(){if(window.__kpgGuard)return;window.__kpgGuard=1;
+ var CODE=/^\s*(?:[TMEG]|KCL)[-A-Z0-9]{5,24}\s*$/;
+ function isField(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.kpg-cancopy')}
+ function selText(){try{return String(window.getSelection()||'')}catch(e){return ''}}
+ function markCodes(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){var v=n.nodeValue;if(v&&v.length<40&&CODE.test(v)&&n.parentElement&&!n.parentElement.classList.contains('kpg-cancopy'))n.parentElement.classList.add('kpg-cancopy')}}catch(e){}}
+ document.documentElement.classList.add('kpg-guard');
+ ['copy','cut'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;if(isField(t)&&(!selText()||CODE.test(selText())||t.closest('input,textarea')))return;if(CODE.test(selText()))return;e.preventDefault();e.stopImmediatePropagation();try{e.clipboardData&&e.clipboardData.setData('text/plain','')}catch(x){}note('본문은 복사할 수 없습니다. 개인 코드만 복사할 수 있어요.')},true)});
+ document.addEventListener('contextmenu',function(e){if(isField(e.target))return;e.preventDefault()},true);
+ document.addEventListener('dragstart',function(e){if(isField(e.target))return;e.preventDefault()},true);
+ document.addEventListener('selectstart',function(e){if(isField(e.target))return;e.preventDefault()},true);
+ document.addEventListener('keydown',function(e){var k=String(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;if(m&&(k==='p'||k==='s'||k==='u')){e.preventDefault();e.stopImmediatePropagation();note('이 화면은 인쇄·저장할 수 없습니다.')}
+  if(m&&k==='a'&&!isField(e.target)){e.preventDefault()}
+  if(e.key==='PrintScreen'||(e.shiftKey&&(e.metaKey||e.key==='Meta')&&/^[s345]$/.test(k)))shade(1600)},true);
+ document.addEventListener('keyup',function(e){if(e.key==='PrintScreen'){shade(1600);try{navigator.clipboard&&navigator.clipboard.writeText('')}catch(x){}}},true);
+ var SH=null,ht=null;function shade(ms){if(!SH){SH=el('div','kpg-shade','<span>KOREA CONTENTS LAB · 화면 보호 중</span>');document.body.appendChild(SH)}SH.style.display='flex';clearTimeout(ht);if(ms)ht=setTimeout(unshade,ms)}
+ function unshade(){if(SH)SH.style.display='none'}
+ window.addEventListener('blur',function(){setTimeout(function(){var ae=document.activeElement;if(document.hasFocus()||(ae&&ae.tagName==='IFRAME'))return;shade(0)},0)});window.addEventListener('focus',function(){setTimeout(unshade,120)});
+ document.addEventListener('visibilitychange',function(){if(document.hidden)shade(0);else setTimeout(unshade,120)});
+ window.addEventListener('beforeprint',function(){shade(0)});window.addEventListener('afterprint',function(){unshade()});
+ var nt=null,NB=null;function note(t){if(!NB){NB=el('div','kpg-gnote');document.body.appendChild(NB)}NB.textContent=t;NB.style.display='block';clearTimeout(nt);nt=setTimeout(function(){NB.style.display='none'},2200)}
+ markCodes();setTimeout(markCodes,1500);setInterval(markCodes,4000);
+})();
 })();
