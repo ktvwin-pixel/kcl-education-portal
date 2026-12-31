@@ -30,7 +30,7 @@ var PAGES=[
  {k:'region',t:'권역 본부',ids:['kcl-region']},
  {k:'guide',t:'이용 안내',ids:['kcl-guide','kcl-ways']},
  {k:'price',t:'가격 안내',ids:['kcl-price']},
- {k:'contact',t:'문의',ids:['kcl-contact','kcl-ai']},
+ {k:'contact',t:'문의',ids:['kcl-ai','kcl-contact']},
  {k:'links',t:'연계 사이트',ids:['kcl-links']}
 ];
 var ALWAYS=[];/* 위 두 띠(.kcl-top, 2027 안내)와 .legal 은 늘 보임 */
@@ -71,7 +71,7 @@ function go(id,push){
  else if(id==='kcl-find'){show('apps');appsTab('kcl-find');}
  else show(k);
  if(push!==false){var h=id?'#'+id:location.pathname;try{history.pushState({kpg:id||''},'',h)}catch(e){}}
- var t=id&&document.getElementById(id);var pids=(PAGES.filter(function(x){return x.k===k})[0]||{ids:[]}).ids;var first=pids[0];var fe=pids.map(function(x){return document.getElementById(x)}).filter(Boolean).sort(function(a,b){return a.compareDocumentPosition(b)&4?-1:1})[0];if(fe)first=fe.id;
+ var t=id&&document.getElementById(id);var pids=(PAGES.filter(function(x){return x.k===k})[0]||{ids:[]}).ids;var first=pids[0];
  setTimeout(function(){
   if(t&&id!==first&&id!=='kcl-top'&&!/^kcl-(cls|free|org|biz|find)$/.test(id))window.scrollTo({top:topOf(t),behavior:'auto'});
   else{var y=0;if(k!=='home'&&NAVSP){y=Math.max(0,NAVSP.getBoundingClientRect().top+scrollY-hdrH())}window.scrollTo({top:y,behavior:'auto'})}
