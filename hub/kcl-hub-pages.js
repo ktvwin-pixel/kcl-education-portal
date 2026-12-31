@@ -372,8 +372,8 @@ var PRICE={
  '진행자 추가':[{l:'결제하기 (1인 660,000원, 부가세 포함)',i:17}],
  '이용권 1회':[{l:'결제하기 (부가세 포함 330,000원)',i:18}],
  '기간 이용권':[{l:'1개월 결제 (550,000원)',i:19},{l:'3개월 결제 (1,320,000원)',i:20},{l:'6개월 결제 (2,310,000원)',i:21}],
- '강사양성 과정':[{l:'결제하기 (1인 450,000원)',i:0}],
- '강사 보수교육':[{l:'결제하기 (1인 180,000원)',i:0}],
+ '강사양성 과정':[{l:'결제하기 (1인 495,000원, 부가세 포함)',i:22}],
+ '강사 보수교육':[{l:'결제하기 (1인 198,000원, 부가세 포함)',i:23}],
  '웹앱 회원 월간 이용권(개인)':[{l:'월간 이용권 구매하기',i:24}],
  '웹앱 회원 연간 이용권(개인)':[{l:'연간 이용권 구매하기',i:0}]
 };
@@ -381,6 +381,8 @@ var ASK={'기관 연간 이용권(라이트)':1,'기관 교육 패키지':1,'맞
 var ORG=/^(기관|진행자|이용권 1회|기간 이용권)/;
 function shopUrl(i){return '/shop_view/?idx='+i}
 function hookPrice(){
+ $$('#kcl-price p').forEach(function(p){if(p.__kvat)return;if(/기관 항목은 부가세 별도입니다/.test(p.textContent)){p.__kvat=1;p.innerHTML=p.innerHTML.replace('기관 항목은 부가세 별도입니다','기관 항목과 강사 과정은 부가세 별도입니다')}});
+ $$('#kcl-price .kp-c').forEach(function(c){var t=(($('.kp-h strong',c)||{}).textContent||'').trim();var pr=$('.kp-h .kp-price',c);if(pr&&/^강사(양성 과정| 보수교육)$/.test(t)&&!/부가세/.test(pr.textContent))pr.textContent=pr.textContent+' (부가세 별도)'});
  $$('#kcl-price .kp-c').forEach(function(c){
   if(c.__kpg)return;c.__kpg=1;
   var t=($('.kp-h strong',c)||{}).textContent||'';t=t.trim();
