@@ -71,7 +71,7 @@ function go(id,push){
  else if(id==='kcl-find'){show('apps');appsTab('kcl-find');}
  else show(k);
  if(push!==false){var h=id?'#'+id:location.pathname;try{history.pushState({kpg:id||''},'',h)}catch(e){}}
- var t=id&&document.getElementById(id);var first=(PAGES.filter(function(x){return x.k===k})[0]||{ids:[]}).ids[0];
+ var t=id&&document.getElementById(id);var pids=(PAGES.filter(function(x){return x.k===k})[0]||{ids:[]}).ids;var first=pids[0];var fe=pids.map(function(x){return document.getElementById(x)}).filter(Boolean).sort(function(a,b){return a.compareDocumentPosition(b)&4?-1:1})[0];if(fe)first=fe.id;
  setTimeout(function(){
   if(t&&id!==first&&id!=='kcl-top'&&!/^kcl-(cls|free|org|biz|find)$/.test(id))window.scrollTo({top:topOf(t),behavior:'auto'});
   else{var fs=k==='home'?null:(document.getElementById(first)||null);window.scrollTo({top:fs?Math.max(0,fs.getBoundingClientRect().top+scrollY-hdrH()-(NAV?NAV.offsetHeight:0)):0,behavior:'auto'})}
