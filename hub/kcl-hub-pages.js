@@ -125,7 +125,7 @@ function sOpen(q){q=String(q||'').trim();if(!SR){SR=el('div','kpg-sr');SR.setAtt
 function sDraw(q){var L=$('.kpg-srlist',SR);if(!L)return;var terms=sTerms(q);if(!terms.length){L.innerHTML=sEmpty('');sBind(L);return}
  var menus=PAGES.filter(function(p){return p.k!=='home'}).map(function(p){var sc=sAny(p.t+' '+(SKEY[p.k]||''),terms)*2+(sHas(p.t,terms)?5:0);return {p:p,sc:sc}}).filter(function(x){return x.sc>0}).sort(function(a,b){return b.sc-a.sc}).slice(0,4);
  var blocks=sBlocks().map(function(b){var sc=(sHas(b.txt,terms)?3:0)+sAny(b.head,terms)*2+sAny(b.txt,terms);return {b:b,sc:sc,all:sHas(b.txt+' '+b.head,terms)}}).filter(function(x){return x.all||(terms.length>1&&x.sc>=terms.length+1)}).sort(function(a,b){return b.sc-a.sc||a.b.txt.length-b.b.txt.length});
- var seen=[],bl=[];blocks.forEach(function(x){if(bl.length>=8)return;if(seen.some(function(s){return s.contains(x.b.el)||x.b.el.contains(s)}))return;seen.push(x.b.el);bl.push(x)});
+ var seen=[],bl=[];blocks.forEach(function(x){if(bl.length>=8)return;var hk=x.b.p.k+'|'+x.b.head;if(seen.some(function(s){return s.contains(x.b.el)||x.b.el.contains(s)})||seen.__h&&seen.__h[hk])return;seen.__h=seen.__h||{};seen.__h[hk]=1;seen.push(x.b.el);bl.push(x)});
  var apps=sApps(q);var h='<p class="kpg-srh">"'+esc(q)+'" 찾은 결과</p>';
  if(menus.length)h+='<div class="kpg-srg"><p class="kpg-srt">바로 가기</p>'+menus.map(function(m){return '<button type="button" class="kpg-srm" data-sk="'+m.p.k+'">'+esc(m.p.t)+' 화면 →</button>'}).join('')+'</div>';
  if(/사용|튜토|도움|처음|방법/.test(q))h+='<div class="kpg-srg"><button type="button" class="kpg-srm" data-tour="1">처음 사용 안내 다시 보기 →</button></div>';
