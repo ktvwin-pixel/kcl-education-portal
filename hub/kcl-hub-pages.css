@@ -131,3 +131,28 @@
 .kpg-rmsg.err{background:#fdeeee;color:#9b1c1c}
 .kpg-rsub{margin:0;color:#5b6b7c;font-size:14px;line-height:1.6}
 .kpg-rsub a{color:#292C75;font-weight:700}
+
+html.kpg-lock,html.kpg-lock body{overscroll-behavior:none}
+.kpg-sr{position:fixed;inset:0;z-index:2147483500;background:rgba(8,12,24,.5);display:flex;align-items:flex-start;justify-content:center;padding:70px 12px 12px}
+.kpg-srbox{width:100%;max-width:640px;max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden}
+.kpg-srtop{display:flex;gap:8px;padding:12px;border-bottom:1px solid #e6eaf2}
+.kpg-srq{flex:1;min-width:0;padding:10px 12px;border:1px solid #c9d3e6;border-radius:10px;font-size:16px}
+.kpg-srx{padding:0 14px;border:0;border-radius:10px;background:#eef1f7;color:#1c2a44;font-size:14px;cursor:pointer}
+.kpg-srlist{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 14px 16px}
+.kpg-srh{margin:10px 0 6px;font-size:15px;font-weight:700;color:#14213d}
+.kpg-srt{margin:12px 0 6px;font-size:12px;font-weight:700;color:#5b6b8c;letter-spacing:.02em}
+.kpg-srg{margin-bottom:4px}
+.kpg-srm{display:inline-block;margin:0 6px 6px 0;padding:8px 12px;border:1px solid #c9d3e6;border-radius:999px;background:#f4f7fd;color:#1b3a73;font-size:14px;cursor:pointer}
+.kpg-sri{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border:1px solid #e3e8f2;border-radius:12px;background:#fff;cursor:pointer;color:#1c2a44}
+.kpg-sri:hover,.kpg-srm:hover{border-color:#2d5bd1}
+.kpg-sri b{display:block;font-size:14px;margin:2px 0}
+.kpg-srp{display:inline-block;font-size:11px;color:#2d5bd1;background:#eef3ff;border-radius:6px;padding:1px 6px}
+.kpg-srs{display:block;font-size:13px;color:#4a5875;line-height:1.5}
+.kpg-srs mark{background:#fff1a8;color:inherit;padding:0 1px}
+.kpg-sra{margin:0 0 6px;font-size:13px;color:#33415e;line-height:1.5}
+.kpg-srf{margin:14px 0 0;font-size:13px;color:#5b6b8c}
+.kpg-srl{border:0;background:none;color:#2d5bd1;text-decoration:underline;font-size:13px;padding:0;cursor:pointer}
+.kpg-srchips{display:flex;flex-wrap:wrap;gap:6px}
+.kpg-chip{padding:7px 12px;border:1px solid #c9d3e6;border-radius:999px;background:#fff;font-size:13px;color:#1b3a73;cursor:pointer}
+.kpg-hit{outline:3px solid #77EDDA;outline-offset:4px;border-radius:10px;transition:outline-color .6s}
+@media (max-width:600px){.kpg-sr{padding:56px 8px 8px}.kpg-srbox{max-height:calc(100vh - 66px)}}

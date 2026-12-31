@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231t';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231u';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -98,7 +98,50 @@ window.addEventListener('click',function(ev){
 window.addEventListener('popstate',function(){var id=hashId(location.hash);go(id||null,false)});
 window.addEventListener('hashchange',function(){var id=hashId(location.hash);if(id&&pageOfId(id))go(id,false)});
 /* 머리말 검색창: 검색하면 웹앱 화면의 '검색으로 찾기'로 */
-function hookSearch(){$$('input[aria-label="웹앱 검색"]').forEach(function(i){if(KH.contains(i)||i.__kpg)return;i.__kpg=1;i.addEventListener('keydown',function(e){if(e.key==='Enter'){show('apps');appsTab('kcl-find');try{history.pushState({kpg:'kcl-find'},'','#kcl-find')}catch(x){}}},true)})}
+/* 머리말 검색창: 웹앱만이 아니라 사이트 안 모든 안내(메뉴·가격·강사양성·강의실·문의 등)를 낱말로 찾습니다(대표님 12-31) */
+var LOCK=(function(){var on=0,allow=[],keys={ArrowUp:1,ArrowDown:1,PageUp:1,PageDown:1,Home:1,End:1,' ':1,Spacebar:1};
+ function inAllow(t){return allow.some(function(a){return a&&t&&a.contains(t)})}
+ function stop(e){if(!inAllow(e.target))e.preventDefault()}
+ function key(e){var t=e.target;if(!keys[e.key])return;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)))return;if(inAllow(t))return;e.preventDefault()}
+ return {on:function(a){allow=(a||[]).filter(Boolean);if(on++)return;window.addEventListener('wheel',stop,{passive:false,capture:true});window.addEventListener('touchmove',stop,{passive:false,capture:true});window.addEventListener('keydown',key,true);document.documentElement.classList.add('kpg-lock')},
+  off:function(){if(!on)return;if(--on)return;allow=[];window.removeEventListener('wheel',stop,{capture:true});window.removeEventListener('touchmove',stop,{capture:true});window.removeEventListener('keydown',key,true);document.documentElement.classList.remove('kpg-lock')},
+  add:function(a){if(a)allow.push(a)}}})();
+var SKEY={guide:'이용 안내 사용법 처음 시작 방법 가입 회원가입 로그인 로그아웃 코드 종류 튜토리얼 도움말 순서',apps:'웹앱 앱 게임 체험 도구 실습 무료 연습 자막 살얼음 점검 브리핑',class:'수업 수업 코드 강사 코드 교육 코드 조 코드 이용 코드 교육생 입장 코드 입력 진행자',course:'교육 강사양성 강사 양성 보수교육 수료 과정 강의 출강 맞춤 교육 팀 교육',room:'나의 강의실 강의실 교육센터 입장 수강',region:'권역 지역 본부 지사 시도 운영본부 수도권 강원 충청 호남 대경 동남 제주',price:'가격 요금 비용 금액 결제 구매 이용권 부가세 환불 취소 할인 연간 월간 1회 진행자 추가 맞춤형 소통 웹앱',contact:'문의 상담 견적 연락 전화 메일 이메일 AI 전략 도입 신청',links:'블로그 연계 사이트 카페 바로가기'};
+function sTerms(q){return String(q||'').toLowerCase().replace(/[^\w가-힣\s]/g,' ').split(/\s+/).filter(function(w){return w.length>0}).slice(0,6)}
+function sHas(t,terms){t=String(t||'').toLowerCase();return terms.every(function(w){return t.indexOf(w)>=0})}
+function sAny(t,terms){t=String(t||'').toLowerCase();return terms.filter(function(w){return t.indexOf(w)>=0}).length}
+function sBlocks(){var out=[];PAGES.forEach(function(p){if(p.k==='home'||p.k==='apps')return;p.ids.forEach(function(id){var S=document.getElementById(id);if(!S)return;
+  $$('.kp-c,details,li,h2,h3,h4',S).forEach(function(b){if(b.closest('.kpg-sr'))return;var blk=/^H[234]$/.test(b.tagName)?b:b;var head=(/^H[234]$/.test(b.tagName)?b.textContent:(($('summary,h3,h4,.kp-h strong,b,strong',b)||{}).textContent||'')).replace(/\s+/g,' ').trim();var txt=b.textContent.replace(/\s+/g,' ').trim();if(!txt||txt.length>1800)return;if(/^H[234]$/.test(b.tagName)){var nx=b.nextElementSibling;if(nx&&nx.textContent.length<900)txt+=' '+nx.textContent.replace(/\s+/g,' ').trim()}
+   out.push({p:p,el:blk,head:head||(S.querySelector('h2')||{}).textContent||p.t,txt:txt})})})});return out}
+function sSnip(t,terms){t=String(t);var lt=t.toLowerCase(),i=-1;terms.some(function(w){i=lt.indexOf(w);return i>=0});var a=Math.max(0,i-30),r=(a?'…':'')+t.slice(a,a+110)+(t.length>a+110?'…':'');var h=esc(r);terms.forEach(function(w){if(!w)return;var re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');h=h.replace(re,function(m){return '<mark>'+m+'</mark>'})});return h}
+function sApps(q){var Q=document.getElementById('kcl-q'),F=document.getElementById('kcl-find');if(!Q||!F)return [];Q.value=q;Q.dispatchEvent(new Event('input',{bubbles:true}));var names=[];$$('b',F).forEach(function(b){var e=b,hid=false;while(e&&e!==F){if(e.hidden||(e.style&&e.style.display==='none')){hid=true;break}e=e.parentElement}var n=b.textContent.trim();if(!hid&&n&&names.indexOf(n)<0)names.push(n)});return names}
+function sGoEl(p,t){go(p.ids[0]||null);setTimeout(function(){if(!t)return;var d=t.closest('details');if(d)d.open=true;if(t.tagName==='DETAILS')t.open=true;window.scrollTo({top:Math.max(0,topOf(t)),behavior:'auto'});t.classList.add('kpg-hit');setTimeout(function(){t.classList.remove('kpg-hit')},2600)},520)}
+var SR=null;
+function sClose(){if(!SR)return;SR.remove();SR=null;LOCK.off()}
+function sOpen(q){q=String(q||'').trim();if(!SR){SR=el('div','kpg-sr');SR.setAttribute('role','dialog');SR.setAttribute('aria-label','사이트 검색');SR.innerHTML='<div class="kpg-srbox"><div class="kpg-srtop"><input type="search" class="kpg-srq" aria-label="사이트 검색" placeholder="궁금한 낱말 (예: 가격, 강사양성, 강의실, 자막)"><button type="button" class="kpg-srx" aria-label="닫기">닫기</button></div><div class="kpg-srlist"></div></div>';document.body.appendChild(SR);
+  SR.addEventListener('click',function(e){if(e.target===SR)sClose()});$('.kpg-srx',SR).onclick=sClose;var qi=$('.kpg-srq',SR);qi.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sDraw(qi.value)}if(e.key==='Escape')sClose()});
+  var tm;qi.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){sDraw(qi.value)},250)});LOCK.on([$('.kpg-srlist',SR),$('.kpg-srbox',SR)])}
+ $('.kpg-srq',SR).value=q;sDraw(q);setTimeout(function(){try{$('.kpg-srq',SR).focus()}catch(e){}},50)}
+function sDraw(q){var L=$('.kpg-srlist',SR);if(!L)return;var terms=sTerms(q);if(!terms.length){L.innerHTML=sEmpty('');sBind(L);return}
+ var menus=PAGES.filter(function(p){return p.k!=='home'}).map(function(p){var sc=sAny(p.t+' '+(SKEY[p.k]||''),terms)*2+(sHas(p.t,terms)?5:0);return {p:p,sc:sc}}).filter(function(x){return x.sc>0}).sort(function(a,b){return b.sc-a.sc}).slice(0,4);
+ var blocks=sBlocks().map(function(b){var sc=(sHas(b.txt,terms)?3:0)+sAny(b.head,terms)*2+sAny(b.txt,terms);return {b:b,sc:sc,all:sHas(b.txt+' '+b.head,terms)}}).filter(function(x){return x.all||(terms.length>1&&x.sc>=terms.length+1)}).sort(function(a,b){return b.sc-a.sc||a.b.txt.length-b.b.txt.length});
+ var seen=[],bl=[];blocks.forEach(function(x){if(bl.length>=8)return;if(seen.some(function(s){return s.contains(x.b.el)||x.b.el.contains(s)}))return;seen.push(x.b.el);bl.push(x)});
+ var apps=sApps(q);var h='<p class="kpg-srh">"'+esc(q)+'" 찾은 결과</p>';
+ if(menus.length)h+='<div class="kpg-srg"><p class="kpg-srt">바로 가기</p>'+menus.map(function(m){return '<button type="button" class="kpg-srm" data-sk="'+m.p.k+'">'+esc(m.p.t)+' 화면 →</button>'}).join('')+'</div>';
+ if(/사용|튜토|도움|처음|방법/.test(q))h+='<div class="kpg-srg"><button type="button" class="kpg-srm" data-tour="1">처음 사용 안내 다시 보기 →</button></div>';
+ if(bl.length)h+='<div class="kpg-srg"><p class="kpg-srt">안내 내용</p>'+bl.map(function(x,i){return '<button type="button" class="kpg-sri" data-i="'+i+'"><span class="kpg-srp">'+esc(x.b.p.t)+'</span><b>'+esc(String(x.b.head).slice(0,60))+'</b><span class="kpg-srs">'+sSnip(x.b.txt,terms)+'</span></button>'}).join('')+'</div>';
+ if(apps.length)h+='<div class="kpg-srg"><p class="kpg-srt">웹앱 '+apps.length+'개</p><p class="kpg-sra">'+apps.slice(0,6).map(esc).join(' · ')+(apps.length>6?' 외':'')+'</p><button type="button" class="kpg-srm" data-apps="1">웹앱 검색 결과 보기 →</button></div>';
+ if(!menus.length&&!bl.length&&!apps.length)h=sEmpty(q);else h+='<p class="kpg-srf">찾는 내용이 없으면 <button type="button" class="kpg-srl" data-sk="contact">문의</button>로 물어보세요.</p>';
+ L.innerHTML=h;L.__bl=bl;sBind(L)}
+function sEmpty(q){return (q?'<p class="kpg-srh">"'+esc(q)+'"에 맞는 내용을 찾지 못했어요.</p>':'')+'<p class="kpg-srt">이런 낱말로 찾아보세요</p><div class="kpg-srchips">'+['이용 안내','가격','결제','강사양성','강의실','수업 코드','권역','환불','문의','블로그'].map(function(w){return '<button type="button" class="kpg-chip" data-q="'+esc(w)+'">'+esc(w)+'</button>'}).join('')+'</div><p class="kpg-srf">그래도 없으면 <button type="button" class="kpg-srl" data-sk="contact">문의</button>로 물어보세요.</p>'}
+function sBind(L){$$('[data-sk]',L).forEach(function(b){b.onclick=function(){var p=PAGES.filter(function(x){return x.k===b.getAttribute('data-sk')})[0];sClose();if(p)go(p.ids[0]||null)}});
+ $$('[data-i]',L).forEach(function(b){b.onclick=function(){var x=L.__bl[+b.getAttribute('data-i')];sClose();if(x)sGoEl(x.b.p,x.b.el)}});
+ $$('[data-apps]',L).forEach(function(b){b.onclick=function(){sClose();show('apps');appsTab('kcl-find');try{history.pushState({kpg:'kcl-find'},'','#kcl-find')}catch(x){}setTimeout(function(){var F=document.getElementById('kcl-find');if(F)window.scrollTo({top:Math.max(0,topOf(F)),behavior:'auto'})},80)}});
+ $$('[data-tour]',L).forEach(function(b){b.onclick=function(){sClose();go(null);setTimeout(function(){TOUR.run('hub-home-v2',TOURS.home,true)},700)}});
+ $$('[data-q]',L).forEach(function(b){b.onclick=function(){var qi=$('.kpg-srq',SR);qi.value=b.getAttribute('data-q');sDraw(qi.value)}})}
+function hookSearch(){$$('input[aria-label="웹앱 검색"]').forEach(function(i){if(KH.contains(i)||i.__kpg)return;i.__kpg=1;i.placeholder='사이트 검색 (예: 가격, 강사양성, 자막)';i.setAttribute('aria-label','웹앱 검색');i.title='웹앱과 사이트 안내를 함께 찾습니다'})}
+window.addEventListener('keydown',function(e){var i=e.target;if(e.key!=='Enter'||!i||i.tagName!=='INPUT'||i.getAttribute('aria-label')!=='웹앱 검색'||KH.contains(i))return;e.preventDefault();e.stopImmediatePropagation();var q=i.value;try{i.blur()}catch(x){}var m=$('#mobile_slide_menu_wrap .slide-close');if(m&&i.closest('#mobile_slide_menu_wrap'))try{m.click()}catch(x){}sOpen(q)},true);
+window.addEventListener('keydown',function(e){if(e.key==='Escape'&&SR)sClose()});
 
 /* ---------- 2. 메뉴 띠 ---------- */
 NAV=el('nav','kpg-nav');NAV.setAttribute('aria-label','KCL 허브 메뉴');
@@ -286,7 +329,7 @@ var TOUR=(function(){
  var cur=null;
  function vis(e){if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
  function qv(sel){var L=$$(sel);for(var i=0;i<L.length;i++)if(vis(L[i]))return L[i];return null}
- function close(done){if(!cur)return;['dim','hole','box'].forEach(function(n){cur[n]&&cur[n].remove()});document.removeEventListener('keydown',cur.key);window.removeEventListener('resize',cur.place);cur=null}
+ function close(done){if(!cur)return;['dim','hole','box'].forEach(function(n){cur[n]&&cur[n].remove()});document.removeEventListener('keydown',cur.key);window.removeEventListener('resize',cur.place);window.removeEventListener('scroll',cur.place);cur=null;LOCK.off()}
  function run(key,steps,force){
   try{if(!force&&localStorage.getItem('kclTour:'+key)==='1')return}catch(e){}
   close();steps=steps.filter(function(s){return !s.sel||qv(s.sel)||s.must});if(!steps.length)return;
@@ -298,7 +341,7 @@ var TOUR=(function(){
    box.innerHTML='<div class="kt-step">처음 사용 안내 '+(i+1)+' / '+steps.length+'</div><div class="kt-dots">'+steps.map(function(x,j){return '<i'+(j===i?' class="on"':'')+'></i>'}).join('')+'</div><p class="kt-t">'+esc(s.title)+'</p><p class="kt-x">'+esc(s.text)+'</p><div class="kt-row"><button type="button" class="kt-skip">안내 건너뛰기</button>'+(i?'<button type="button" class="kt-b kt-pv">이전</button>':'')+'<button type="button" class="kt-b p kt-nx">'+(i<steps.length-1?'다음':'시작하기')+'</button></div>';
    $('.kt-skip',box).onclick=function(){mark();close()};var pv=$('.kt-pv',box);if(pv)pv.onclick=function(){i--;draw()};$('.kt-nx',box).onclick=function(){if(i<steps.length-1){i++;draw()}else{mark();close()}};
    setTimeout(place,60);try{$('.kt-nx',box).focus()}catch(e){}}
-  var key2=function(e){if(e.key==='Escape'){mark();close()}};document.addEventListener('keydown',key2);window.addEventListener('resize',place);
+  var key2=function(e){if(e.key==='Escape'){mark();close()}};document.addEventListener('keydown',key2);window.addEventListener('resize',place);window.addEventListener('scroll',place,{passive:true});LOCK.on([box]);/* 안내 중에는 배경이 움직이지 않게(대표님 12-31) */
   cur={dim:dim,hole:hole,box:box,key:key2,place:place};draw();
  }
  return {run:run};
@@ -318,7 +361,7 @@ var TOURS={
   {sel:'.kpg-nav a[data-k="price"]',pre:navTo('price'),title:'가격 안내',text:'기관, 강사, 맞춤 제작, 개인 회원별 가격을 봅니다. 칸마다 장단점을 펼쳐 볼 수 있고, 결제할 수 있는 항목은 버튼을 눌러 결제 화면으로 갑니다.'},
   {sel:'.kpg-nav a[data-k="contact"]',pre:navTo('contact'),title:'문의',text:'기관 AI 활용 전략 상담 신청과 교육·견적 문의 양식이 있습니다. 남긴 문의는 담당자가 확인한 뒤 연락드립니다.'},
   {sel:'.kpg-nav a[data-k="links"]',pre:navTo('links'),title:'연계 사이트',text:'KCL 블로그처럼 KCL과 이어진 사이트로 갑니다. 새 창으로 열립니다.'},
-  {sel:'#doz_header_wrap',pre:navTo('home'),title:'검색·가입·로그인',text:'맨 위 돋보기로 웹앱을 이름이나 주제로 찾습니다. 로그인 버튼으로 무료 가입하거나 로그인하고, 로그인한 뒤에는 로그아웃 버튼이 나옵니다.'},
+  {sel:'#doz_header_wrap',pre:navTo('home'),title:'검색·가입·로그인',text:'맨 위 검색창에 가격, 강사양성, 강의실, 자막처럼 궁금한 낱말을 넣고 Enter를 누르면 웹앱과 사이트 안 안내를 함께 찾아 바로 가게 해 줍니다. 로그인 버튼으로 무료 가입하거나 로그인하고, 로그인한 뒤에는 로그아웃 버튼이 나옵니다.'},
   {sel:'.kpg-help',title:'안내 다시 보기',text:'이 안내는 처음 한 번만 나옵니다. 오른쪽 아래 사용법 버튼을 누르면 지금 보고 있는 화면의 안내를 언제든 다시 봅니다.'}
  ],
  guide:[
