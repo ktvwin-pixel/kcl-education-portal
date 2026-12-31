@@ -48,10 +48,11 @@ var NAV,NAVSP,HOME,SLIDER,CUR='';
 function show(k){
  CUR=k;KH.setAttribute('data-kpg',k);
  var p=PAGES.filter(function(x){return x.k===k})[0]||PAGES[0];
- kids.forEach(function(e,i){
-  if(i<2||e===LEGAL||e===NAV||e===NAVSP){e.style.display='';return}
-  if(e===HOME){e.style.display=k==='home'?'':'none';return}
-  if(e===TRUST){e.style.display=k==='home'?'':'none';return}
+ kids=[].slice.call(KH.children);/* 다른 스크립트가 나중에 띠를 끼워 넣어도 순서가 아니라 무엇인지로 가립니다 */
+ kids.forEach(function(e){
+  if(e===HOME||e===TRUST){e.style.display=k==='home'?'':'none';return}
+  if(e===HERO){e.style.display='none';return}
+  if(e===LEGAL||e===NAV||e===NAVSP||!e.id){e.style.display='';return}
   e.style.display=p.ids.indexOf(e.id)>=0?'':'none';
  });
  if(FORMSEC)FORMSEC.style.display=k==='contact'?'':'none';
