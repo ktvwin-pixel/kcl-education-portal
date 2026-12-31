@@ -114,3 +114,7 @@
 .kpg-nav.kpg-fix a{-webkit-tap-highlight-color:transparent}
 .kpg-navsp{height:58px}
 .kpg-more{display:none}
+
+.kpg-cw{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#eef5ff;border:1px solid #c9dcf7;color:#1c2a44;font-size:14px;line-height:1.6}
+.kpg-cw strong{display:block;font-size:15px;margin-bottom:4px;color:#123a7a}
+.kpg-cwtag{display:inline-block;margin:6px 0 2px;padding:3px 9px;border-radius:999px;background:#e7f0ff;color:#1b4f9c;font-size:12px;font-weight:600}
