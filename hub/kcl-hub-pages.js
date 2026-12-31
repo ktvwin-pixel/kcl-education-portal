@@ -99,7 +99,7 @@ function hookSearch(){$$('input[aria-label="웹앱 검색"]').forEach(function(i
 
 /* ---------- 2. 메뉴 띠 ---------- */
 NAV=el('nav','kpg-nav');NAV.setAttribute('aria-label','KCL 허브 메뉴');
-NAV.innerHTML='<div class="kpg-navin">'+PAGES.map(function(p){var first=p.ids[0];return '<a href="'+(first?'#'+first:'/')+'" data-k="'+p.k+'">'+esc(p.t)+'</a>'}).join('')+'</div>';
+NAV.innerHTML='<div class="kpg-navin">'+PAGES.map(function(p){var first=p.ids[0];return '<a href="'+(first?'/?kpg='+p.k:'/')+'" data-k="'+p.k+'">'+esc(p.t)+'</a>'}).join('')+'</div>';
 $$('a',NAV).forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(e.__kpgDone)return;var k=a.getAttribute('data-k');var p=PAGES.filter(function(x){return x.k===k})[0];go(p.ids[0]||null)})});
 
 /* ---------- 3. 홈: 5초 슬라이드 + 대상 고르기 ---------- */
@@ -386,7 +386,7 @@ KH.insertBefore(HOME,HERO||NAVSP.nextSibling);KH.insertBefore(LINKSEC,LEGAL||nul
 if(HERO)HERO.style.display='none';if(PATHS)PATHS.setAttribute('data-kpg-old','1');
 document.body.appendChild(POP);document.body.appendChild(CM);document.body.appendChild(HELP);
 KH.classList.add('kpg-on');
-var startId=hashId(location.hash);
+var startId=hashId(location.hash);if(!startId){var mk=(location.search.match(/[?&]kpg=(\w+)/)||[])[1];var mp=PAGES.filter(function(x){return x.k===mk})[0];if(mp)startId=mp.ids[0]||''}
 if(!go(startId||null,false))go(null,false);
 hookSearch();setTimeout(hookSearch,1500);
 stickNav();setTimeout(stickNav,800);window.addEventListener('scroll',function(){if(stickNav.r)return;stickNav.r=requestAnimationFrame(function(){stickNav.r=0;stickNav()})},{passive:true});window.addEventListener('resize',stickNav);
