@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231w';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231x';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -541,7 +541,7 @@ hookPrice();addLogout();setTimeout(addLogout,1500);
   if(m&&k==='a'&&!isField(e.target)){e.preventDefault()}
   if(e.key==='PrintScreen'||(e.shiftKey&&(e.metaKey||e.key==='Meta')&&/^[s345]$/.test(k)))shade(1600)},true);
  document.addEventListener('keyup',function(e){if(e.key==='PrintScreen'){shade(1600);try{navigator.clipboard&&navigator.clipboard.writeText('')}catch(x){}}},true);
- var SH=null,ht=null;function shade(ms){if(!SH){SH=el('div','kpg-shade','<span>KOREA CONTENTS LAB · 화면 보호 중</span>');document.body.appendChild(SH)}SH.style.display='flex';clearTimeout(ht);if(ms)ht=setTimeout(unshade,ms)}
+ var SH=null,ht=null;function shade(ms){if(!SH){SH=el('div','kpg-gshade','<span>KOREA CONTENTS LAB · 화면 보호 중</span>');document.body.appendChild(SH)}SH.style.display='flex';clearTimeout(ht);if(ms)ht=setTimeout(unshade,ms)}
  function unshade(){if(SH)SH.style.display='none'}
  window.addEventListener('blur',function(){setTimeout(function(){var ae=document.activeElement;if(document.hasFocus()||(ae&&ae.tagName==='IFRAME'))return;shade(0)},0)});window.addEventListener('focus',function(){setTimeout(unshade,120)});
  document.addEventListener('visibilitychange',function(){if(document.hidden)shade(0);else setTimeout(unshade,120)});

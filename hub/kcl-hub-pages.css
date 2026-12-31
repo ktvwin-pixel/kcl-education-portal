@@ -167,6 +167,6 @@ html.kpg-lock,html.kpg-lock body{overscroll-behavior:none}
 html.kpg-guard body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.kpg-guard input,html.kpg-guard textarea,html.kpg-guard select,html.kpg-guard [contenteditable="true"],html.kpg-guard .kpg-cancopy{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 html.kpg-guard img{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
-.kpg-shade{position:fixed;inset:0;z-index:2147483647;background:#000;display:none;align-items:center;justify-content:center;color:#555;font-size:13px;letter-spacing:.05em}
+.kpg-gshade{position:fixed;inset:0;z-index:2147483647;background:#000;display:none;align-items:center;justify-content:center;color:#555;font-size:13px;letter-spacing:.05em}
 .kpg-gnote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483646;background:#14213d;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media print{html,body{background:#000!important}body *{visibility:hidden!important}}
