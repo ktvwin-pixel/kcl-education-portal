@@ -4,7 +4,7 @@
 if(window.__kclPages)return;
 var P0=location.pathname;if(P0!=='/'&&P0!==''&&!/^\/index(\.html)?$/.test(P0))return;
 /* 스타일: 같은 폴더의 kcl-hub-pages.css */
-(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231u';document.head.appendChild(l)})();
+(function(){if(document.getElementById('kpg-css'))return;var l=document.createElement('link');l.id='kpg-css';l.rel='stylesheet';l.href='https://ktvwin-pixel.github.io/kcl-education-portal/hub/kcl-hub-pages.css?v=20261231v';document.head.appendChild(l)})();
 window.__kclPages=1;
 var P=location.pathname;if(P!=='/'&&P!==''&&!/^\/index(\.html)?$/.test(P))return;
 var KH=document.querySelector('.kclh');if(!KH)return;
@@ -106,7 +106,7 @@ var LOCK=(function(){var on=0,allow=[],keys={ArrowUp:1,ArrowDown:1,PageUp:1,Page
  return {on:function(a){allow=(a||[]).filter(Boolean);if(on++)return;window.addEventListener('wheel',stop,{passive:false,capture:true});window.addEventListener('touchmove',stop,{passive:false,capture:true});window.addEventListener('keydown',key,true);document.documentElement.classList.add('kpg-lock')},
   off:function(){if(!on)return;if(--on)return;allow=[];window.removeEventListener('wheel',stop,{capture:true});window.removeEventListener('touchmove',stop,{capture:true});window.removeEventListener('keydown',key,true);document.documentElement.classList.remove('kpg-lock')},
   add:function(a){if(a)allow.push(a)}}})();
-var SKEY={guide:'이용 안내 사용법 처음 시작 방법 가입 회원가입 로그인 로그아웃 코드 종류 튜토리얼 도움말 순서',apps:'웹앱 앱 게임 체험 도구 실습 무료 연습 자막 살얼음 점검 브리핑',class:'수업 수업 코드 강사 코드 교육 코드 조 코드 이용 코드 교육생 입장 코드 입력 진행자',course:'교육 강사양성 강사 양성 보수교육 수료 과정 강의 출강 맞춤 교육 팀 교육',room:'나의 강의실 강의실 교육센터 입장 수강',region:'권역 지역 본부 지사 시도 운영본부 수도권 강원 충청 호남 대경 동남 제주',price:'가격 요금 비용 금액 결제 구매 이용권 부가세 환불 취소 할인 연간 월간 1회 진행자 추가 맞춤형 소통 웹앱',contact:'문의 상담 견적 연락 전화 메일 이메일 AI 전략 도입 신청',links:'블로그 연계 사이트 카페 바로가기'};
+var SKEY={guide:'이용 안내 사용법 처음 시작 방법 가입 회원가입 로그인 로그아웃 코드 종류 튜토리얼 도움말 순서 취소 환불 청약철회 철회 해지 위약금',apps:'웹앱 앱 게임 체험 도구 실습 무료 연습 자막 살얼음 점검 브리핑',class:'수업 수업 코드 강사 코드 교육 코드 조 코드 이용 코드 교육생 입장 코드 입력 진행자',course:'교육 강사양성 강사 양성 보수교육 수료 과정 강의 출강 맞춤 교육 팀 교육',room:'나의 강의실 강의실 교육센터 입장 수강',region:'권역 지역 본부 지사 시도 운영본부 수도권 강원 충청 호남 대경 동남 제주',price:'가격 요금 비용 금액 결제 구매 이용권 부가세 환불 취소 할인 연간 월간 1회 진행자 추가 맞춤형 소통 웹앱',contact:'문의 상담 견적 연락 전화 메일 이메일 AI 전략 도입 신청',links:'블로그 연계 사이트 카페 바로가기'};
 function sTerms(q){return String(q||'').toLowerCase().replace(/[^\w가-힣\s]/g,' ').split(/\s+/).filter(function(w){return w.length>0}).slice(0,6)}
 function sHas(t,terms){t=String(t||'').toLowerCase();return terms.every(function(w){return t.indexOf(w)>=0})}
 function sAny(t,terms){t=String(t||'').toLowerCase();return terms.filter(function(w){return t.indexOf(w)>=0}).length}
@@ -428,6 +428,13 @@ var ASK={'기관 연간 이용권(라이트)':1,'기관 교육 패키지':1,'맞
 var ORG=/^(기관|진행자|이용권 1회|기간 이용권)/;
 function shopUrl(i){return '/shop_view/?idx='+i}
 function hookPrice(){
+ (function(){var W=document.getElementById('kcl-ways')||document.getElementById('kcl-guide');if(!W||$('.kpg-refund',W))return;var box=el('div','kpg-refund','<h3>취소·환불 안내</h3><ul>'+
+  '<li><b>개인 이용권:</b> 계약 내용 안내를 받은 날부터 7일 안에 청약을 철회할 수 있습니다. 이용 코드를 받아 이용을 시작한 뒤에는 「전자상거래 등에서의 소비자보호에 관한 법률」 제17조 제2항에 따라 철회가 제한되며, 이용하지 않은 부분은 철회할 수 있습니다.</li>'+
+  '<li><b>맞춤 제작물:</b> 주문에 따라 따로 만드는 제작물은 제작을 시작한 뒤에는 철회가 제한됩니다.</li>'+
+  '<li><b>기관 고객:</b> 개별 계약을 따릅니다. 계약에 정함이 없으면 이용 코드 발급 전 해지는 실비를 뺀 전액을, 발급 뒤 해지는 이용한 기간의 대금, 이미 제공한 운영 안내·교육·맞춤 제작의 대가, 남은 대금의 10%(위약금)를 뺀 금액을 돌려드립니다.</li>'+
+  '<li><b>연구소 사정:</b> 연구소 사정으로 서비스를 제공하지 못한 부분은 위약금 없이 돌려드립니다.</li>'+
+  '<li><b>환불 시기:</b> 환불 사유와 금액이 확정된 날부터 영업일 3일 안(기관 고객은 14일 안)에 결제한 방법이나 기관이 지정한 계좌로 돌려드립니다.</li>'+
+  '</ul><p class="kpg-refund-f">자세한 내용은 <a href="/?mode=policy">이용약관 제11조</a>를 따릅니다. 취소·환불 신청은 <a href="#kcl-contact">문의</a>로 남겨 주세요.</p>');W.appendChild(box)})();
  ['kcl-course','kcl-guide','kcl-ways','kcl-class','kcl-region'].forEach(function(id){var S=document.getElementById(id);if(!S||S.__kvat2)return;S.__kvat2=1;var w=document.createTreeWalker(S,NodeFilter.SHOW_TEXT,null),n,L=[];while(n=w.nextNode())L.push(n);L.forEach(function(t){var v=t.nodeValue;if(!/(450,000|180,000)원/.test(v))return;t.nodeValue=v.replace(/(450,000|180,000)원(?!\s*\(?\s*부가세)/g,'$1원(부가세 별도)')})});
  (function(){var sec=$('#kcl-price');if(!sec||$('.kpg-cw',sec))return;var first=$('.kp-c',sec);if(!first)return;var box=el('div','kpg-cw','<strong>맞춤형 소통 웹앱 제작 안내</strong><span>기관 연간 이용권 고객과 기업 고객에게는 기본형 맞춤형 소통 웹앱을 만들어 드립니다. 입금이 확인되면 업무 담당자와 연락해 기본 방향을 정한 뒤 제작을 진행합니다. 기업 고객은 견적 문의로 신청해 주세요.</span>');var host=first.parentNode;host.parentNode.insertBefore(box,host)})();
  $$('#kcl-price .kp-c').forEach(function(c){if(c.__kcw)return;var t=(($('.kp-h strong',c)||{}).textContent||'').trim();if(/^기관 연간 이용권/.test(t)){c.__kcw=1;var h=$('.kp-h',c);if(h)h.insertAdjacentElement('afterend',el('div','kpg-cwtag','맞춤형 소통 웹앱 기본형 제작 포함'))}});
